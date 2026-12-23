@@ -22,17 +22,13 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pi
 button,select{font:inherit}button{background:#ffd66b;color:#15243a;border:0;padding:11px 17px;margin:5px;font-weight:bold;cursor:pointer}button.secondary{background:#b6d2e5}button:hover{filter:brightness(1.12)}
 
 .touch-controls{display:none;position:absolute;inset:0;z-index:4;pointer-events:none;touch-action:none;user-select:none}
-.touch-pad,.touch-actions{position:absolute;bottom:2px;display:grid;gap:5px;pointer-events:auto}
-.touch-pad{left:clamp(6px,1.5vw,18px);width:clamp(72px,13vw,104px);height:clamp(72px,13vw,104px);grid-template:repeat(3,1fr)/repeat(3,1fr)}
-.touch-key,.touch-action{margin:0;padding:0;border:1.5px solid #d5e7f4;background:#15334dcc;color:#fff;font-weight:900;text-shadow:1px 2px #000;box-shadow:0 2px 0 #071321aa;touch-action:none;user-select:none;-webkit-user-select:none}
-.touch-key{border-radius:8px;font-size:clamp(13px,2.4vw,19px)}
-.touch-key.up{grid-area:1/2}.touch-key.left{grid-area:2/1}.touch-key.down{grid-area:2/2}.touch-key.right{grid-area:2/3}
-.touch-actions{right:clamp(6px,1.5vw,18px);grid-template-columns:repeat(3,clamp(38px,6.2vw,52px));align-items:end}
-.touch-action{height:clamp(32px,5.2vw,42px);border-radius:9px;font-size:clamp(7px,1.05vw,10px);letter-spacing:.3px}
+.touch-actions{position:absolute;left:clamp(5px,1vw,14px);bottom:2px;display:grid;gap:4px;pointer-events:auto}
+.touch-action{margin:0;padding:0;border:1.5px solid #d5e7f4;background:#15334dcc;color:#fff;font-weight:900;text-shadow:1px 2px #000;box-shadow:0 2px 0 #071321aa;touch-action:none;user-select:none;-webkit-user-select:none;height:clamp(30px,4.6vw,38px);width:clamp(38px,5.4vw,48px);border-radius:8px;font-size:clamp(7px,1vw,9px);letter-spacing:.2px}
+.touch-actions{grid-template-columns:repeat(3,clamp(38px,5.4vw,48px));align-items:end}
 .touch-action.shoot{background:#a52d32dd}.touch-action.drop{background:#24764edd}.touch-action.pause{background:#536b82dd}
-.touch-key.active,.touch-action.active{filter:brightness(1.45);transform:translateY(2px);box-shadow:none}
+.touch-action.active{filter:brightness(1.45);transform:translateY(2px);box-shadow:none}
 @media (pointer:coarse),(max-width:760px){.touch-controls{display:block}.stage{overflow:hidden}canvas{touch-action:none}}
-@media (max-width:520px){main{padding:2px}header{display:none}.hud{grid-template-columns:repeat(3,minmax(0,1fr))}.stat{padding:4px 5px}.stat small{font-size:8px;letter-spacing:1px}.stat b{font-size:11px}.touch-pad{width:72px;height:72px;bottom:2px;left:4px}.touch-actions{right:4px;bottom:2px;grid-template-columns:repeat(3,38px)}.touch-action{height:32px;font-size:7px}}
+@media (max-width:520px){main{padding:2px}header{display:none}.hud{grid-template-columns:repeat(3,minmax(0,1fr))}.stat{padding:4px 5px}.stat small{font-size:8px;letter-spacing:1px}.stat b{font-size:11px}.touch-actions{left:4px;bottom:2px;grid-template-columns:repeat(3,36px)}.touch-action{width:36px;height:29px;font-size:7px}}
 .instructions{text-align:left;max-height:48vh;overflow:auto;margin:10px 0;padding:10px 14px;background:#172e47;border:1px solid #536e84}.instructions h3{color:#ffd66b;font-size:clamp(12px,1.15vw,16px);margin:12px 0 3px}.instructions h3:first-child{margin-top:0}.instructions p{margin:3px 0 8px;font-size:clamp(10px,1vw,13px);line-height:1.5}.instructions b{color:#fff0b4}
 .settings{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left;margin:12px 0}.settings label{font-size:11px;color:#d5e0e9;background:#172e47;padding:8px}.settings select{display:block;width:100%;margin-top:5px;padding:6px;color:#132338;background:#fff}
 .hidden{display:none!important}.toolbar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px}.toolbar button{font-size:11px;padding:8px 12px}.hint{font-size:10px;color:#91a9bd;margin-top:8px}
@@ -42,24 +38,18 @@ button,select{font:inherit}button{background:#ffd66b;color:#15243a;border:0;padd
 <header><div><h1>SANTA'S CHRISTMAS DELIVERY</h1><div class="sub">8-BIT ARCADE · ENDLESS WINTER WORLD</div></div><div class="sub">VERSION 1.16 – MOBILE PAUSE UPDATE</div></header>
 <div class="stage"><canvas id="game" width="1920" height="1080" aria-label="Game screen"></canvas>
 <div id="touchControls" class="touch-controls" aria-label="Touch game controls">
-  <div class="touch-pad" id="touchPad">
-    <button class="touch-key up" data-key="ArrowUp" aria-label="Move up">▲</button>
-    <button class="touch-key left" data-key="ArrowLeft" aria-label="Move left">◀</button>
-    <button class="touch-key down" data-key="ArrowDown" aria-label="Move down">▼</button>
-    <button class="touch-key right" data-key="ArrowRight" aria-label="Move right">▶</button>
-  </div>
-  <div class="touch-actions" id="touchActions">
+<div class="touch-actions" id="touchActions">
     <button class="touch-action shoot" id="touchShoot">SHOOT</button>
     <button class="touch-action drop" id="touchDrop">DROP</button><button class="touch-action pause" id="touchPause">PAUSE</button>
   </div>
 </div>
 <div class="overlay" id="overlay"><div class="dialog">
-<h2 id="menuTitle">SANTA'S CHRISTMAS DELIVERY</h2><p id="menuText">PRESS A / S TO PLAY</p><p class="hint">ESC FOR INSTRUCTIONS · MOBILE: TAP A / S TO PLAY · TAP ANY ARROW FOR INSTRUCTIONS</p>
+<h2 id="menuTitle">SANTA'S CHRISTMAS DELIVERY</h2><p id="menuText">PRESS START GAME TO PLAY</p><p class="hint">ESC FOR INSTRUCTIONS · TOUCH: GUIDE THE SLEIGH WITH YOUR FINGER</p>
 <div id="instructionsPanel" class="hidden instructions">
 <h3>HOW TO PLAY</h3>
 <p><b>Goal:</b> Fly over the rooftops and deliver presents by dropping them into chimneys. Every successful delivery earns 100 points. A missed present costs 10 points.</p>
 <h3>CONTROLS</h3>
-<p><b>Arrow keys:</b> Move the sleigh. <b>S:</b> Drop a present. <b>A:</b> Fire your current weapon. Hold <b>Left</b> while firing to shoot backwards. <b>ESC:</b> Open or close this instructions screen.</p>
+<p><b>Touch:</b> Guide the sleigh by touching and dragging anywhere on the playfield, away from the action buttons. <b>S:</b> Drop a present. <b>A:</b> Fire your current weapon. Hold <b>Left</b> while firing to shoot backwards. <b>ESC:</b> Open or close this instructions screen.</p>
 <h3>HULL &amp; LIVES</h3>
 <p>You start with 3 lives. Maximum lives is 3. Roof, chimney and bird collisions damage Hull. Hull does not recover automatically. If Hull reaches 0, you lose a life; Hull is restored and your weapon resets to Snowball I. If you collect an extra-life drop while already at 3 lives, Hull is restored to 100% instead.</p>
 <h3>WEAPONS &amp; AMMO</h3>
@@ -73,10 +63,10 @@ button,select{font:inherit}button{background:#ffd66b;color:#15243a;border:0;padd
 <label>Screen size<select id="screenSize"><option value="fit">Fit screen (recommended)</option><option value="100">100% of game resolution</option><option value="85">85%</option><option value="70">70%</option></select></label>
 <label>Sound effects<select id="soundSetting"><option value="on">On</option><option value="off">Off</option></select></label>
 <label>Background music<select id="musicSetting"><option value="on">On</option><option value="off">Off</option></select></label>
-<label>Touch buttons<select id="touchSide"><option value="right">Shoot / Drop on right</option><option value="left">Shoot / Drop on left</option></select></label>
+
 </div>
 <div id="statsPanel" class="hidden"></div>
-<button id="primary">PLAY</button><button class="secondary hidden" id="menuRestart">RESTART</button><button class="secondary" id="settingsButton">SETTINGS</button><button class="secondary" id="fullscreenButton">FULL SCREEN</button>
+<button id="primary">START GAME</button><button class="secondary hidden" id="menuRestart">RESTART</button><button class="secondary" id="settingsButton">SETTINGS</button><button class="secondary" id="fullscreenButton">FULL SCREEN</button>
 <p id="record">HIGH SCORE: 0</p></div></div></div>
 </main>
 <script>
@@ -84,7 +74,7 @@ button,select{font:inherit}button{background:#ffd66b;color:#15243a;border:0;padd
 const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
 const W=1920,H=1080,STEP=1/120;
 const C={baseSpeed:125,maxSpeed:1499,worldAccel:6.5,playerAccel:780,friction:2.15,maxPlayer:490,gravity:850,packageRefill:1.1,packageMax:10,damagePerSecond:32,damageRecovery:0,invulnerable:.48,birdStart:3,birdMax:24};
-const S={mode:'menu',time:0,worldSpeed:C.baseSpeed,scroll:0,score:0,lives:3,health:100,weapon:0,packages:10,refill:0,ammo:999,ammoMax:999,ammoRefill:0,shots:[],parcels:[],buildings:[],birds:[],drops:[],particles:[],texts:[],snow:[],player:{x:330,y:310,vx:0,vy:0,invuln:0},stats:{hits:0,misses:0,birds:0,pickups:0,shots:0,damageEvents:0},held:{},fireCooldown:0,spawnBird:0,spawnDrop:0,acc:0,last:0,record:0,highestWeapon:0,medal:[]};
+const S={mode:'menu',time:0,worldSpeed:C.baseSpeed,scroll:0,score:0,lives:3,health:100,weapon:0,packages:10,refill:0,ammo:999,ammoMax:999,ammoRefill:0,shots:[],parcels:[],buildings:[],birds:[],drops:[],particles:[],texts:[],snow:[],player:{x:330,y:310,vx:0,vy:0,invuln:0},stats:{hits:0,misses:0,birds:0,pickups:0,shots:0,damageEvents:0},held:{},touchTarget:null,fireCooldown:0,spawnBird:0,spawnDrop:0,acc:0,last:0,record:0,highestWeapon:0,medal:[]};
 const weapons=[
 {name:'SNOWBALL I',rate:.72,kind:'drop',speed:260,range:125},
 {name:'SNOWBALL II',rate:.46,kind:'arc',speed:520,range:550},
@@ -95,7 +85,7 @@ const weapons=[
 ];
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
-function loadPrefs(){try{S.record=+(localStorage.getItem('santaRecord')||0);$('screenSize').value=localStorage.getItem('santaSize')||(matchMedia('(pointer:coarse)').matches?'fit':'100');$('soundSetting').value=localStorage.getItem('santaSound')||'on';$('musicSetting').value=localStorage.getItem('santaMusic')||'on';$('touchSide').value=localStorage.getItem('santaTouchSide')||'right'}catch(e){}applySize();applyTouchSide()}
+function loadPrefs(){try{S.record=+(localStorage.getItem('santaRecord')||0);$('screenSize').value=localStorage.getItem('santaSize')||(matchMedia('(pointer:coarse)').matches?'fit':'100');$('soundSetting').value=localStorage.getItem('santaSound')||'on';$('musicSetting').value=localStorage.getItem('santaMusic')||'on';$('touchSide').value=localStorage.getItem('santaTouchSide')||'right'}catch(e){}applySize()}
 function applySize(){
  let v=$('screenSize').value;
  let maxW=Math.max(280,window.innerWidth-8),maxH=Math.max(220,window.innerHeight-8);
@@ -104,8 +94,6 @@ function applySize(){
  $('app').style.maxWidth=width+'px';$('app').style.width='100%';
  try{localStorage.setItem('santaSize',v)}catch(e){}
 }
-function applyTouchSide(){let left=$('touchSide').value==='left';$('touchPad').style.left=left?'auto':'clamp(10px,3vw,34px)';$('touchPad').style.right=left?'clamp(10px,3vw,34px)':'auto';$('touchActions').style.left=left?'clamp(10px,3vw,34px)':'auto';$('touchActions').style.right=left?'auto':'clamp(10px,3vw,34px)'}
-$('touchSide').addEventListener('change',()=>{try{localStorage.setItem('santaTouchSide',$('touchSide').value)}catch(e){}applyTouchSide()});
 window.addEventListener('resize',()=>{if($('screenSize').value==='fit')applySize()});
 $('screenSize').addEventListener('change',applySize);
 $('soundSetting').onchange=()=>{try{localStorage.setItem('santaSound',$('soundSetting').value)}catch(e){}};
@@ -176,7 +164,7 @@ function reset(){S.time=0;S.scroll=0;S.worldSpeed=C.baseSpeed;S.score=0;S.lives=
 function showSplash(){
  S.instructionOpen=false;$('instructionsPanel').classList.add('hidden');S.mode='menu';stopMusic();
  $('menuTitle').textContent="SANTA'S CHRISTMAS DELIVERY";
- $('menuText').textContent='PRESS A / S TO PLAY';
+ $('menuText').textContent='PRESS START GAME TO PLAY';
  $('primary').textContent='PLAY';
  $('menuRestart').classList.add('hidden');
  $('statsPanel').classList.add('hidden');
@@ -257,7 +245,7 @@ function damage(amount,source){
    S.worldSpeed=Math.max(C.baseSpeed,S.worldSpeed-13*C.worldAccel);
    S.weapon=0;S.ammo=Math.max(36,Math.min(S.ammo,48));S.health=100;
    p.vx=0;p.vy=0;p.invuln=2.8;
-   S.held={};S.fireCooldown=0;
+   S.held={};S.touchTarget=null;S.fireCooldown=0;
    S.lifeLostTimer=1.75;S.mode='lifeLost';
    S.lifeLostX=p.x+55;S.lifeLostY=p.y+30;
    S.shots=[];S.parcels=[];
@@ -273,6 +261,11 @@ function collect(d){d.alive=false;S.stats.pickups++;if(d.kind==='ammo'){S.ammo=M
 function update(dt){
  S.time+=dt;S.worldSpeed=Math.min(C.maxSpeed,C.baseSpeed+S.time*C.worldAccel);S.scroll+=S.worldSpeed*dt;
  let p=S.player,h=S.held,ax=(h.ArrowRight?1:0)-(h.ArrowLeft?1:0),ay=(h.ArrowDown?1:0)-(h.ArrowUp?1:0);
+ if(S.touchTarget){
+   const dx=S.touchTarget.x-(p.x+52),dy=S.touchTarget.y-(p.y+35);
+   ax=Math.abs(dx)<24?0:Math.sign(dx);
+   ay=Math.abs(dy)<24?0:Math.sign(dy);
+ }
  p.vx+=ax*C.playerAccel*dt;p.vy+=ay*C.playerAccel*dt;p.vx*=Math.exp(-C.friction*dt);p.vy*=Math.exp(-C.friction*dt);if(!ax&&Math.abs(p.vx)<3)p.vx=0;if(!ay&&Math.abs(p.vy)<3)p.vy=0;p.vx=clamp(p.vx,-C.maxPlayer,C.maxPlayer);p.vy=clamp(p.vy,-C.maxPlayer,C.maxPlayer);p.x=clamp(p.x+p.vx*dt,12,W-140);p.y=clamp(p.y+p.vy*dt,70,H-240);p.invuln=Math.max(0,p.invuln-dt);
  S.fireCooldown=Math.max(0,S.fireCooldown-dt);if(h.a)fire();
  S.refill+=dt;if(S.packages<C.packageMax&&S.refill>=C.packageRefill){S.packages++;S.refill=0}
@@ -347,7 +340,7 @@ function drawSplash(){
  ctx.textAlign='center';ctx.textBaseline='middle';
  ctx.font='bold 112px monospace';ctx.lineWidth=18;ctx.strokeStyle='#78283a';ctx.strokeText("SANTA'S CHRISTMAS DELIVERY",W/2,H/2-145);
  ctx.fillStyle='#ffe18a';ctx.fillText("SANTA'S CHRISTMAS DELIVERY",W/2,H/2-145);
- ctx.font='bold 48px monospace';ctx.fillStyle='#fff';ctx.shadowColor='#172b46';ctx.shadowBlur=12;ctx.fillText('PRESS A / S TO PLAY',W/2,H/2+5);
+ ctx.font='bold 48px monospace';ctx.fillStyle='#fff';ctx.shadowColor='#172b46';ctx.shadowBlur=12;ctx.fillText('PRESS START GAME TO PLAY',W/2,H/2+5);
  ctx.font='bold 34px monospace';ctx.fillStyle='#bdefff';ctx.fillText('ESC FOR INSTRUCTIONS',W/2,H/2+90);
  ctx.font='bold 22px monospace';ctx.fillStyle='#d5e6f0';ctx.fillText('HIGH SCORE  '+S.record.toLocaleString('en-US'),W/2,H/2+155);
  ctx.restore();
@@ -363,7 +356,7 @@ function drawLifeLost(){
  ctx.restore();
 }
 
-function drawGameOver(){ctx.save();ctx.fillStyle='rgba(5,12,24,.46)';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 116px monospace';ctx.lineWidth=16;ctx.strokeStyle='#78283a';ctx.strokeText('GAME OVER',W/2,H/2-55);ctx.fillStyle='#ffe18a';ctx.fillText('GAME OVER',W/2,H/2-55);ctx.font='bold 48px monospace';ctx.fillStyle='#fff';ctx.fillText('FINAL SCORE  '+S.score.toLocaleString('en-US'),W/2,H/2+50);ctx.font='bold 30px monospace';ctx.fillStyle='#bdefff';ctx.fillText('PRESS A / S TO PLAY AGAIN',W/2,H/2+120);ctx.restore()}
+function drawGameOver(){ctx.save();ctx.fillStyle='rgba(5,12,24,.46)';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 116px monospace';ctx.lineWidth=16;ctx.strokeStyle='#78283a';ctx.strokeText('GAME OVER',W/2,H/2-55);ctx.fillStyle='#ffe18a';ctx.fillText('GAME OVER',W/2,H/2-55);ctx.font='bold 48px monospace';ctx.fillStyle='#fff';ctx.fillText('FINAL SCORE  '+S.score.toLocaleString('en-US'),W/2,H/2+50);ctx.font='bold 30px monospace';ctx.fillStyle='#bdefff';ctx.fillText('PRESS START GAME TO PLAY AGAIN',W/2,H/2+120);ctx.restore()}
 
 function drawSky(){
  let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#07152f');g.addColorStop(.38,'#102b50');g.addColorStop(.72,'#28516d');g.addColorStop(1,'#597b88');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
@@ -530,11 +523,32 @@ function bindTouchHold(el,key){
  const up=e=>{e.preventDefault();S.held[key]=false;el.classList.remove('active')};
  el.addEventListener('pointerdown',down);['pointerup','pointercancel','lostpointercapture'].forEach(t=>el.addEventListener(t,up));
 }
-document.querySelectorAll('.touch-key').forEach(el=>bindTouchHold(el,el.dataset.key));
+// Touch steering: the sleigh moves toward the finger position anywhere on the playfield.
+const stage=$('game').parentElement;
+function setTouchTarget(e){
+ const r=canvas.getBoundingClientRect();
+ const x=(e.clientX-r.left)*W/r.width;
+ const y=(e.clientY-r.top)*H/r.height;
+ S.touchTarget={x:Math.max(20,Math.min(W-150,x)),y:Math.max(70,Math.min(H-240,y))};
+}
+stage.addEventListener('pointerdown',e=>{
+ if(e.pointerType!=='touch'||e.target.closest('#touchActions')||e.target.closest('#overlay'))return;
+ if(S.mode!=='playing')return;
+ e.preventDefault();stage.setPointerCapture?.(e.pointerId);setTouchTarget(e);
+});
+stage.addEventListener('pointermove',e=>{
+ if(e.pointerType!=='touch'||!stage.hasPointerCapture?.(e.pointerId))return;
+ e.preventDefault();setTouchTarget(e);
+});
+function clearTouch(e){
+ if(e.pointerType==='touch'&&stage.hasPointerCapture?.(e.pointerId)){
+   S.touchTarget=null;try{stage.releasePointerCapture(e.pointerId)}catch(_){}
+ }
+}
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>stage.addEventListener(t,clearTouch));
+
 bindTouchHold($('touchShoot'),'a');
-$('touchDrop').addEventListener('pointerdown',e=>{e.preventDefault();$('touchDrop').classList.add('active');
- if(S.mode==='menu'||S.mode==='over'){start();return}
- if(S.instructionOpen){$('primary').click();return}
+$('touchDrop').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();$('touchDrop').classList.add('active');
  if(S.mode==='playing')dropParcel()});
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>$('touchDrop').addEventListener(t,()=> $('touchDrop').classList.remove('active')));
 $('touchPause').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();pause();});
