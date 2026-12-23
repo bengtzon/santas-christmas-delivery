@@ -36,16 +36,16 @@ button,select{font:inherit}button{background:#ffd66b;color:#15243a;border:0;padd
 
 @media (pointer:coarse),(max-width:760px){
  html,body{width:100%;height:100%;height:100dvh;overflow:hidden}
- main#app{width:100vw!important;max-width:none!important;height:100vh;height:100dvh;margin:0;padding:0;display:flex;flex-direction:column}
+ main#app{width:100vw!important;max-width:none!important;height:100vh;height:100dvh;margin:0;padding:0;display:flex;align-items:center;justify-content:center}
  main#app>header{display:none!important}
- .stage{flex:1;min-height:0;width:100vw;height:100%;border:0;box-shadow:none;display:flex;align-items:stretch;justify-content:stretch}
- .stage>canvas{display:block;width:100%;height:100%;max-width:none;aspect-ratio:auto;object-fit:fill}
+ .stage{flex:none;width:min(100vw,177.7778vh);height:auto;max-height:100dvh;aspect-ratio:16/9;margin:auto;border:0;box-shadow:none;display:block;position:relative}
+ .stage>canvas{display:block;width:100%;height:100%;max-width:none;aspect-ratio:16/9;object-fit:contain}
  .touch-controls{inset:0}
  .touch-actions{left:max(5px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom))}
 }
 </style></head>
 <body><main id="app">
-<header><div><h1>SANTA'S CHRISTMAS DELIVERY</h1><div class="sub">8-BIT ARCADE · ENDLESS WINTER WORLD</div></div><div class="sub">VERSION 1.18 – RESPONSIVE MOBILE</div></header>
+<header><div><h1>SANTA'S CHRISTMAS DELIVERY</h1><div class="sub">8-BIT ARCADE · ENDLESS WINTER WORLD</div></div><div class="sub">VERSION 1.19 – AURORA & AIM UPDATE</div></header>
 <div class="stage"><canvas id="game" width="1920" height="1080" aria-label="Game screen"></canvas>
 <div id="touchControls" class="touch-controls" aria-label="Touch game controls">
 <div class="touch-actions" id="touchActions">
@@ -84,7 +84,7 @@ button,select{font:inherit}button{background:#ffd66b;color:#15243a;border:0;padd
 const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
 const W=1920,H=1080,STEP=1/120;
 const C={baseSpeed:125,maxSpeed:1499,worldAccel:6.5,playerAccel:780,friction:2.15,maxPlayer:490,gravity:850,packageRefill:1.1,packageMax:10,damagePerSecond:32,damageRecovery:0,invulnerable:.48,birdStart:3,birdMax:24};
-const S={mode:'menu',time:0,worldSpeed:C.baseSpeed,scroll:0,score:0,lives:3,health:100,weapon:0,packages:10,refill:0,ammo:999,ammoMax:999,ammoRefill:0,shots:[],parcels:[],buildings:[],birds:[],drops:[],particles:[],texts:[],snow:[],player:{x:330,y:310,vx:0,vy:0,invuln:0},stats:{hits:0,misses:0,birds:0,pickups:0,shots:0,damageEvents:0},held:{},touchTarget:null,autoFire:false,fireCooldown:0,spawnBird:0,spawnDrop:0,acc:0,last:0,record:0,highestWeapon:0,medal:[]};
+const S={mode:'menu',time:0,worldSpeed:C.baseSpeed,scroll:0,score:0,lives:3,health:100,weapon:0,packages:10,refill:0,ammo:999,ammoMax:999,ammoRefill:0,shots:[],parcels:[],buildings:[],birds:[],drops:[],particles:[],texts:[],snow:[],player:{x:330,y:310,vx:0,vy:0,invuln:0},stats:{hits:0,misses:0,birds:0,pickups:0,shots:0,damageEvents:0},held:{},touchTarget:null,aimX:1,aimY:0,autoFire:false,fireCooldown:0,spawnBird:0,spawnDrop:0,acc:0,last:0,record:0,highestWeapon:0,medal:[]};
 const weapons=[
 {name:'SNOWBALL I',rate:.72,kind:'drop',speed:260,range:125},
 {name:'SNOWBALL II',rate:.46,kind:'arc',speed:520,range:550},
@@ -233,16 +233,15 @@ function gameOver(){
 function fire(){
  if(S.mode!=='playing'||S.fireCooldown>0||S.ammo<=0)return;
  S.ammo--;let w=weapons[S.weapon],p=S.player;S.fireCooldown=w.rate;S.stats.shots++;
- // Holding Left fires backwards; otherwise weapons fire forwards.
- const dir=S.held.ArrowLeft?-1:1;
- const muzzleX=dir<0?p.x-12:p.x+105;
- // Every projectile keeps its ballistic arc and can hit birds while descending.
+ // Fire toward the active steering direction; default is forward.
+ let dx=S.aimX,dy=S.aimY,len=Math.hypot(dx,dy)||1;dx/=len;dy/=len;
+ const muzzleX=p.x+52+dx*54,muzzleY=p.y+30+dy*30;
  let add=(x,y,vx,vy,gravity,kind,damage=1)=>S.shots.push({x,y,vx,vy,gravity,kind,damage,age:0});
- if(w.kind==='drop')add(muzzleX,p.y+18,dir*390,-95,760,'snow');
- if(w.kind==='arc')add(muzzleX,p.y+12,dir*680,-365,650,'arc');
- if(w.kind==='straight')add(muzzleX,p.y+18,dir*w.speed,-(w.speed>1800?145:215),w.speed>1800?380:520,'ice');
- if(w.kind==='double'){add(muzzleX,p.y+5,dir*w.speed,-245,500,'ice');add(muzzleX,p.y+32,dir*w.speed,-135,500,'ice')}
- if(w.kind==='flame'){for(let i=0;i<3;i++)add(muzzleX,p.y+rand(8,40),dir*rand(680,880),rand(-210,-60),920,'fire',1)}
+ if(w.kind==='drop')add(muzzleX,muzzleY,dx*390,dy*390-95,760,'snow');
+ if(w.kind==='arc')add(muzzleX,muzzleY,dx*680,dy*680-120,650,'arc');
+ if(w.kind==='straight')add(muzzleX,muzzleY,dx*w.speed,dy*w.speed-(w.speed>1800?0:80),w.speed>1800?0:180,'ice');
+ if(w.kind==='double'){add(muzzleX,muzzleY-12,dx*w.speed,dy*w.speed-65,160,'ice');add(muzzleX,muzzleY+12,dx*w.speed,dy*w.speed+65,160,'ice')}
+ if(w.kind==='flame'){for(let i=0;i<3;i++){let spread=(i-1)*.16,fx=dx*Math.cos(spread)-dy*Math.sin(spread),fy=dx*Math.sin(spread)+dy*Math.cos(spread);add(muzzleX,muzzleY,fx*rand(680,880),fy*rand(680,880),360,'fire',1)}}
  if(w.kind==='flame')sfx('flame');else sfx('shoot');
 }
 function dropParcel(){if(S.mode!=='playing'||S.packages<=0)return;S.packages--;S.refill=0;let p=S.player;let groundVelocity=p.vx+S.worldSpeed;let vx=Math.max(0,groundVelocity)*.48-S.worldSpeed;S.parcels.push({x:p.x+102,y:p.y+45,vx,vy:20,life:5,done:false});sfx('drop')}
@@ -269,8 +268,13 @@ function damage(amount,source){
  }
 }
 function spawnBird(){let type=Math.floor(rand(0,3)),y=rand(150,760),fromBehind=Math.random()<.38,x=fromBehind?-70:W+70,vx=rand(210,390+S.time*1.1)*(fromBehind?1:-1);S.birds.push({x,y,vx,vy:rand(-55,55),type,phase:rand(0,6),hp:type===2?2:1,alive:true,fromBehind})}
-function spawnDrop(){let roll=Math.random(),kind;if(roll<.46)kind='ammo';else if(S.weapon<5&&roll<.94)kind='weapon';else if(roll<.97)kind='life';else kind='repair';S.drops.push({x:rand(700,W-100),y:-60,vy:rand(90,130),kind,weapon:kind==='weapon'?S.weapon+1:0,phase:rand(0,6),alive:true})}
-function collect(d){d.alive=false;S.stats.pickups++;if(d.kind==='ammo'){S.ammo=Math.min(S.ammoMax,S.ammo+44);addText(d.x,d.y,'AMMO +44','#ffe26b',24);sfx('pickup')}else if(d.kind==='weapon'){S.weapon=Math.max(S.weapon,d.weapon);S.highestWeapon=Math.max(S.highestWeapon,S.weapon);S.ammo=S.ammoMax;addText(d.x,d.y,'NEW WEAPON!  AMMO FULL','#b7edff',28);sfx('pickup')}else if(d.kind==='life'){if(S.lives<3){S.lives++;addText(d.x,d.y,'EXTRA LIFE','#ff9aa4',28);sfx('life')}else{S.health=100;addText(d.x,d.y,'HULL RESTORED!','#8cf0ad',28);sfx('pickup')}}else{S.health=100;addText(d.x,d.y,'REPAIRED!','#8cf0ad',28);sfx('pickup')}}
+function spawnDrop(){
+ let roll=Math.random(),kind;
+ const lowAmmo=S.ammo<500,ammoChance=lowAmmo?.68:.42;
+ if(roll<ammoChance)kind='ammo';
+ else if(S.weapon<5&&roll<.94)kind='weapon';
+ else if(roll<.97)kind='life';else kind='repair';S.drops.push({x:rand(700,W-100),y:-60,vy:rand(90,130),kind,weapon:kind==='weapon'?S.weapon+1:0,phase:rand(0,6),alive:true})}
+function collect(d){d.alive=false;S.stats.pickups++;if(d.kind==='ammo'){S.ammo=Math.min(S.ammoMax,S.ammo+100);addText(d.x,d.y,'AMMO +100','#ffe26b',24);sfx('pickup')}else if(d.kind==='weapon'){S.weapon=Math.max(S.weapon,d.weapon);S.highestWeapon=Math.max(S.highestWeapon,S.weapon);S.ammo=S.ammoMax;addText(d.x,d.y,'NEW WEAPON!  AMMO FULL','#b7edff',28);sfx('pickup')}else if(d.kind==='life'){if(S.lives<3){S.lives++;addText(d.x,d.y,'EXTRA LIFE','#ff9aa4',28);sfx('life')}else{S.health=100;addText(d.x,d.y,'HULL RESTORED!','#8cf0ad',28);sfx('pickup')}}else{S.health=100;addText(d.x,d.y,'REPAIRED!','#8cf0ad',28);sfx('pickup')}}
 function update(dt){
  S.time+=dt;S.worldSpeed=Math.min(C.maxSpeed,C.baseSpeed+S.time*C.worldAccel);S.scroll+=S.worldSpeed*dt;
  let p=S.player,h=S.held,ax=(h.ArrowRight?1:0)-(h.ArrowLeft?1:0),ay=(h.ArrowDown?1:0)-(h.ArrowUp?1:0);
@@ -279,13 +283,16 @@ function update(dt){
    ax=Math.abs(dx)<24?0:Math.sign(dx);
    ay=Math.abs(dy)<24?0:Math.sign(dy);
  }
+ if(ax||ay){let al=Math.hypot(ax,ay);S.aimX=ax/al;S.aimY=ay/al}
+ else if(Math.abs(p.vx)>30||Math.abs(p.vy)>30){let al=Math.hypot(p.vx,p.vy);S.aimX=p.vx/al;S.aimY=p.vy/al}
+ else {S.aimX=1;S.aimY=0}
  p.vx+=ax*C.playerAccel*dt;p.vy+=ay*C.playerAccel*dt;p.vx*=Math.exp(-C.friction*dt);p.vy*=Math.exp(-C.friction*dt);if(!ax&&Math.abs(p.vx)<3)p.vx=0;if(!ay&&Math.abs(p.vy)<3)p.vy=0;p.vx=clamp(p.vx,-C.maxPlayer,C.maxPlayer);p.vy=clamp(p.vy,-C.maxPlayer,C.maxPlayer);p.x=clamp(p.x+p.vx*dt,12,W-140);p.y=clamp(p.y+p.vy*dt,70,H-240);p.invuln=Math.max(0,p.invuln-dt);
  S.fireCooldown=Math.max(0,S.fireCooldown-dt);if(h.a||S.autoFire)fire();
  S.refill+=dt;if(S.packages<C.packageMax&&S.refill>=C.packageRefill){S.packages++;S.refill=0}
  S.health=Math.min(100,S.health+C.damageRecovery*dt);
  for(let b of S.buildings)b.x-=S.worldSpeed*dt;while(S.buildings.length&&S.buildings[0].x+S.buildings[0].w<-50)S.buildings.shift();let right=S.buildings.length?S.buildings.at(-1).x+S.buildings.at(-1).w:0;while(right<W+700){let x=right+rand(25,75);spawnBuilding(x);right=x+S.buildings.at(-1).w}
  S.spawnBird-=dt;if(S.spawnBird<=0){spawnBird();S.spawnBird=Math.max(.65,rand(2.4,4.2)-S.time*.018)}
- S.spawnDrop-=dt;if(S.spawnDrop<=0){spawnDrop();S.spawnDrop=rand(4.5,7.5)}
+ S.spawnDrop-=dt;if(S.spawnDrop<=0){spawnDrop();S.spawnDrop=S.ammo<500?rand(2.8,4.6):rand(4.5,7.5)}
  for(let b of S.birds){b.phase+=dt*3;b.x+=b.vx*dt;b.y+=(b.vy+Math.sin(b.phase)*45)*dt;if(b.x<-100||b.x>W+100)b.alive=false;if(Math.abs(p.x+60-b.x)<62&&Math.abs(p.y+28-b.y)<48){damage(48,'bird');b.alive=false;particleBurst(b.x,b.y,'#d7e5ed',18,240,'star');sfx('bird')}}
  S.birds=S.birds.filter(b=>b.alive);
  for(let d of S.drops){d.phase+=dt*2;d.y+=d.vy*dt;d.x-=S.worldSpeed*.35*dt+Math.sin(d.phase)*22*dt;if(d.y>H+80)d.alive=false;if(Math.abs(p.x+55-d.x)<75&&Math.abs(p.y+25-d.y)<70)collect(d)}
@@ -373,11 +380,35 @@ function drawGameOver(){ctx.save();ctx.fillStyle='rgba(5,12,24,.46)';ctx.fillRec
 
 function drawSky(){
  let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#07152f');g.addColorStop(.38,'#102b50');g.addColorStop(.72,'#28516d');g.addColorStop(1,'#597b88');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- // Soft aurora ribbons in the upper sky.
- ctx.save();ctx.globalAlpha=.16;
- for(let band=0;band<3;band++){
-   ctx.beginPath();for(let x=0;x<=W;x+=40){let y=170+band*55+Math.sin(x*.004+S.time*.22+band)*34+Math.sin(x*.009-S.time*.15)*14;if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}
-   ctx.strokeStyle=['#7be6d0','#8c9dff','#65d9c2'][band];ctx.lineWidth=28-band*5;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=42;ctx.stroke();
+ // Magical green aurora: layered luminous waves and gently shifting vertical curtains.
+ ctx.save();
+ const auroraGlow=ctx.createLinearGradient(0,35,0,510);
+ auroraGlow.addColorStop(0,'rgba(40,255,164,0)');
+ auroraGlow.addColorStop(.35,'rgba(35,255,154,.10)');
+ auroraGlow.addColorStop(.72,'rgba(78,255,181,.055)');
+ auroraGlow.addColorStop(1,'rgba(40,255,164,0)');
+ ctx.fillStyle=auroraGlow;ctx.fillRect(0,30,W,500);
+ ctx.globalCompositeOperation='screen';
+ for(let band=0;band<5;band++){
+   const base=135+band*48,phase=S.time*.20+band*1.35;
+   ctx.beginPath();
+   for(let x=0;x<=W;x+=24){
+     let y=base+Math.sin(x*.0032+phase)*54+Math.sin(x*.008-phase*1.3)*18;
+     if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+   }
+   ctx.strokeStyle=['rgba(70,255,170,.15)','rgba(104,255,194,.11)','rgba(55,225,164,.13)','rgba(132,255,211,.09)','rgba(50,205,151,.10)'][band];
+   ctx.lineWidth=62-band*7;ctx.shadowColor='#45ffad';ctx.shadowBlur=65;ctx.stroke();
+ }
+ // Fine aurora curtains, brighter near their wavering lower edges.
+ for(let c=0;c<19;c++){
+   let x=(c*117+Math.sin(S.time*.13+c)*48-S.scroll*.025+W*3)%(W+120)-60;
+   let top=42+(c%5)*24,phase=S.time*.42+c*.9;
+   let bottom=235+Math.sin(phase)*75+(c%4)*24;
+   let grad=ctx.createLinearGradient(x,top,x+Math.sin(phase)*42,bottom);
+   grad.addColorStop(0,'rgba(95,255,180,0)');
+   grad.addColorStop(.48,'rgba(65,255,171,.10)');
+   grad.addColorStop(1,'rgba(132,255,205,.24)');
+   ctx.fillStyle=grad;ctx.beginPath();ctx.moveTo(x-18,top);ctx.quadraticCurveTo(x+Math.sin(phase)*65,(top+bottom)/2,x+Math.sin(phase*.8)*35,bottom);ctx.lineTo(x+Math.sin(phase*.8)*35+24,bottom);ctx.quadraticCurveTo(x+Math.sin(phase)*65+18,(top+bottom)/2,x+18,top);ctx.closePath();ctx.fill();
  }
  ctx.restore();
  // Moon halo and crescent. No square cut-out, so the old stray L is gone.
@@ -473,7 +504,22 @@ function drawBird(b){
  rect(18,-12,4,4,'#17202b');rect(29,-9,8,4,'#f7b84c');
  ctx.restore();
 }
-function drawDrop(d){let x=d.x,y=d.y;rect(x-28,y-27,56,4,'#d8e6ec');ctx.strokeStyle='#e2e8e8';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y-25,30,Math.PI,0);ctx.stroke();rect(x-27,y-24,4,15,'#e8eeee');rect(x+23,y-24,4,15,'#e8eeee');let col=d.kind==='weapon'?'#78d8ef':d.kind==='life'?'#ef7186':d.kind==='ammo'?'#f4d45c':'#75e09a';rect(x-18,y-5,36,30,col);rect(x-8,y-5,6,30,'#f4e3a1');rect(x-18,y+6,36,6,'#f4e3a1');}
+function drawDrop(d){
+ let x=d.x,y=d.y;
+ // Each parachute package has its own silhouette and symbol for instant recognition.
+ let canopy=d.kind==='weapon'?'#7ce7ff':d.kind==='life'?'#ff8da5':d.kind==='ammo'?'#ffd45f':'#8df2a5';
+ ctx.fillStyle=canopy;ctx.beginPath();ctx.arc(x,y-26,30,Math.PI,0);ctx.lineTo(x+27,y-24);ctx.lineTo(x-27,y-24);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#e2e8e8';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-24,y-22);ctx.lineTo(x-12,y+1);ctx.moveTo(x+24,y-22);ctx.lineTo(x+12,y+1);ctx.stroke();
+ if(d.kind==='ammo'){
+   rect(x-20,y-3,40,30,'#b77a25');rect(x-16,y+1,32,22,'#f6c94e');rect(x-10,y+5,6,14,'#fff0a8');rect(x+4,y+5,6,14,'#fff0a8');rect(x-3,y+3,6,18,'#8a4c19');
+ }else if(d.kind==='weapon'){
+   rect(x-21,y-3,42,30,'#176c91');rect(x-16,y+2,32,20,'#9beeff');ctx.fillStyle='#17465f';ctx.beginPath();ctx.moveTo(x-11,y+17);ctx.lineTo(x+12,y+5);ctx.lineTo(x+16,y+10);ctx.lineTo(x-7,y+22);ctx.closePath();ctx.fill();rect(x+7,y+1,5,5,'#fff');
+ }else if(d.kind==='life'){
+   rect(x-19,y-3,38,30,'#9e304f');ctx.fillStyle='#fff0f2';ctx.font='bold 27px monospace';ctx.textAlign='center';ctx.fillText('♥',x,y+21);
+ }else{
+   rect(x-19,y-3,38,30,'#26794b');ctx.strokeStyle='#d5ffe2';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x-10,y+12);ctx.lineTo(x+10,y+12);ctx.moveTo(x,y+2);ctx.lineTo(x,y+22);ctx.stroke();
+ }
+}
 function draw(){drawSky();for(let b of S.buildings)drawBuilding(b);drawSanta();for(let b of S.birds)drawBird(b);for(let d of S.drops)drawDrop(d);for(let q of S.parcels){
    ctx.save();
    // Vertical sparkle trail stays above the parcel so it reads as a falling object.
@@ -489,6 +535,7 @@ function draw(){drawSky();for(let b of S.buildings)drawBuilding(b);drawSanta();f
  for(let a of S.particles){ctx.globalAlpha=clamp(a.life/a.max,0,1);if(a.shape==='glow'||a.shape==='cloud'){ctx.fillStyle=a.color;ctx.globalAlpha*=.7;ctx.beginPath();ctx.arc(a.x,a.y,a.size,0,Math.PI*2);ctx.fill()}else if(a.shape==='ring'){ctx.strokeStyle=a.color;ctx.lineWidth=7;ctx.beginPath();ctx.arc(a.x,a.y,a.size*(1-a.life/a.max*.35),0,Math.PI*2);ctx.stroke()}else if(a.shape==='spark'){ctx.strokeStyle=a.color;ctx.lineWidth=Math.max(2,a.size*.22);ctx.beginPath();ctx.moveTo(a.x-a.size,a.y);ctx.lineTo(a.x+a.size,a.y);ctx.moveTo(a.x,a.y-a.size);ctx.lineTo(a.x,a.y+a.size);ctx.stroke()}else if(a.shape==='star'){ctx.fillStyle=a.color;ctx.fillRect(a.x,a.y,a.size,a.size)}else rect(a.x,a.y,a.size,a.size,a.color)}ctx.globalAlpha=1;
  for(let t of S.texts){ctx.globalAlpha=clamp(t.life/t.max,0,1);ctx.fillStyle=t.color;ctx.font=`bold ${t.size}px monospace`;ctx.textAlign='center';ctx.fillText(t.text,t.x,t.y)}ctx.globalAlpha=1;
  for(let z of S.snow)rect(z.x,z.y,z.r,z.r,'#d9e8ef');
+ ctx.save();ctx.globalAlpha=.48;ctx.fillStyle='#d5e6ed';ctx.font='bold 17px monospace';ctx.textAlign='right';ctx.fillText('v1.19',W-18,H-18);ctx.restore();
 }
 function hud(){ $('score').textContent=String(S.score).padStart(6,'0');$('lives').textContent='♥ '.repeat(S.lives).trim()||'—';$('healthText').textContent=Math.round(S.health)+'%';$('healthBar').style.width=S.health+'%';$('healthBar').style.background=S.health<30?'#ee5b55':S.health<60?'#eec45d':'#61d28a';$('weapon').textContent=weapons[S.weapon].name+' · '+S.ammo;$('packages').textContent=S.packages+' / 10';$('speed').textContent=(S.worldSpeed/C.baseSpeed).toFixed(1)+'×'}
 function loop(ts){if(!S.last)S.last=ts;let frame=Math.min(.05,(ts-S.last)/1000);S.last=ts;
