@@ -38,14 +38,14 @@ button,select{font:inherit}button{background:#ffd66b;color:#15243a;border:0;padd
  html,body{width:100%;height:100%;height:100dvh;overflow:hidden}
  main#app{width:100vw!important;max-width:none!important;height:100vh;height:100dvh;margin:0;padding:0;display:flex;align-items:center;justify-content:center}
  main#app>header{display:none!important}
- .stage{flex:none;width:min(100vw,177.7778vh);height:auto;max-height:100dvh;aspect-ratio:16/9;margin:auto;border:0;box-shadow:none;display:block;position:relative}
+ .stage{flex:none;width:min(100vw,calc(var(--visible-vh,100dvh)*1.7777778));height:auto;max-height:var(--visible-vh,100dvh);aspect-ratio:16/9;margin:auto;border:0;box-shadow:none;display:block;position:relative}
  .stage>canvas{display:block;width:100%;height:100%;max-width:none;aspect-ratio:16/9;object-fit:contain}
  .touch-controls{inset:0}
  .touch-actions{left:max(5px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom))}
 }
 </style></head>
 <body><main id="app">
-<header><div><h1>SANTA'S CHRISTMAS DELIVERY</h1><div class="sub">8-BIT ARCADE · ENDLESS WINTER WORLD</div></div><div class="sub">VERSION 1.19 – AURORA & AIM UPDATE</div></header>
+<header><div><h1>SANTA'S CHRISTMAS DELIVERY</h1><div class="sub">8-BIT ARCADE · ENDLESS WINTER WORLD</div></div><div class="sub">VERSION 1.20 – GAMEPLAY & VIEWPORT</div></header>
 <div class="stage"><canvas id="game" width="1920" height="1080" aria-label="Game screen"></canvas>
 <div id="touchControls" class="touch-controls" aria-label="Touch game controls">
 <div class="touch-actions" id="touchActions">
@@ -83,8 +83,8 @@ button,select{font:inherit}button{background:#ffd66b;color:#15243a;border:0;padd
 (()=>{'use strict';
 const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
 const W=1920,H=1080,STEP=1/120;
-const C={baseSpeed:125,maxSpeed:1499,worldAccel:6.5,playerAccel:780,friction:2.15,maxPlayer:490,gravity:850,packageRefill:1.1,packageMax:10,damagePerSecond:32,damageRecovery:0,invulnerable:.48,birdStart:3,birdMax:24};
-const S={mode:'menu',time:0,worldSpeed:C.baseSpeed,scroll:0,score:0,lives:3,health:100,weapon:0,packages:10,refill:0,ammo:999,ammoMax:999,ammoRefill:0,shots:[],parcels:[],buildings:[],birds:[],drops:[],particles:[],texts:[],snow:[],player:{x:330,y:310,vx:0,vy:0,invuln:0},stats:{hits:0,misses:0,birds:0,pickups:0,shots:0,damageEvents:0},held:{},touchTarget:null,aimX:1,aimY:0,autoFire:false,fireCooldown:0,spawnBird:0,spawnDrop:0,acc:0,last:0,record:0,highestWeapon:0,medal:[]};
+const C={baseSpeed:125,maxSpeed:1499,worldAccel:6.5,playerAccel:780,friction:2.15,maxPlayer:490,gravity:850,packageRefill:.55,packageMax:50,damagePerSecond:32,damageRecovery:0,invulnerable:.48,birdStart:3,birdMax:24};
+const S={mode:'menu',time:0,worldSpeed:C.baseSpeed,scroll:0,score:0,lives:3,health:100,weapon:0,packages:50,refill:0,ammo:999,ammoMax:999,ammoRefill:0,shots:[],parcels:[],buildings:[],birds:[],drops:[],particles:[],texts:[],snow:[],player:{x:330,y:310,vx:0,vy:0,invuln:0},stats:{hits:0,misses:0,birds:0,pickups:0,shots:0,damageEvents:0},held:{},touchTarget:null,aimX:1,aimY:0,autoFire:false,fireCooldown:0,spawnBird:0,spawnDrop:0,acc:0,last:0,record:0,highestWeapon:0,medal:[]};
 const weapons=[
 {name:'SNOWBALL I',rate:.72,kind:'drop',speed:260,range:125},
 {name:'SNOWBALL II',rate:.46,kind:'arc',speed:520,range:550},
@@ -95,6 +95,13 @@ const weapons=[
 ];
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+function updateVisibleViewport(){
+ const h=window.visualViewport?window.visualViewport.height:window.innerHeight;
+ document.documentElement.style.setProperty('--visible-vh',Math.max(200,h)+'px');
+}
+updateVisibleViewport();
+window.addEventListener('resize',updateVisibleViewport);
+if(window.visualViewport){window.visualViewport.addEventListener('resize',updateVisibleViewport);window.visualViewport.addEventListener('scroll',updateVisibleViewport);}
 function loadPrefs(){try{S.record=+(localStorage.getItem('santaRecord')||0);$('screenSize').value=localStorage.getItem('santaSize')||(matchMedia('(pointer:coarse)').matches?'fit':'100');$('soundSetting').value=localStorage.getItem('santaSound')||'on';$('musicSetting').value=localStorage.getItem('santaMusic')||'on';$('touchSide').value=localStorage.getItem('santaTouchSide')||'right'}catch(e){}applySize()}
 function applySize(){
  let v=$('screenSize').value;
@@ -170,7 +177,7 @@ function missEffect(x,y){
  sfx('miss');
 }
 function spawnBuilding(x){let w=rand(300,480),roof=rand(790,920),count=Math.random()<.45?2:3,cs=[];for(let i=0;i<count;i++){let offset=55+i*((w-110)/Math.max(1,count-1))+rand(-12,12),height=rand(75,135),width=rand(35,47);cs.push({offset,height,width,value:Math.round(100+height*.7),difficulty:height/100})}S.buildings.push({x,w,roof,cs,style:Math.floor(rand(0,4)),lights:Math.floor(rand(2,7))})}
-function reset(){S.time=0;S.scroll=0;S.worldSpeed=C.baseSpeed;S.score=0;S.lives=3;S.health=100;S.weapon=0;S.highestWeapon=0;S.packages=10;S.ammo=999;S.ammoRefill=0;S.refill=0;S.shots=[];S.parcels=[];S.buildings=[];S.birds=[];S.drops=[];S.particles=[];S.texts=[];S.stats={hits:0,misses:0,birds:0,pickups:0,shots:0,damageEvents:0};S.player={x:330,y:300,vx:0,vy:0,invuln:0};S.fireCooldown=0;S.spawnBird=4;S.spawnDrop=14;let x=160;while(x<W+1000){spawnBuilding(x);x+=S.buildings.at(-1).w+rand(25,75)}for(let i=0;i<100;i++)S.snow.push({x:rand(0,W),y:rand(0,H),v:rand(35,140),r:rand(2,5)})}
+function reset(){S.time=0;S.scroll=0;S.worldSpeed=C.baseSpeed;S.score=0;S.lives=3;S.health=100;S.weapon=0;S.highestWeapon=0;S.packages=C.packageMax;S.ammo=999;S.ammoRefill=0;S.refill=0;S.shots=[];S.parcels=[];S.buildings=[];S.birds=[];S.drops=[];S.particles=[];S.texts=[];S.stats={hits:0,misses:0,birds:0,pickups:0,shots:0,damageEvents:0};S.player={x:330,y:300,vx:0,vy:0,invuln:0};S.fireCooldown=0;S.spawnBird=4;S.spawnDrop=14;let x=160;while(x<W+1000){spawnBuilding(x);x+=S.buildings.at(-1).w+rand(25,75)}for(let i=0;i<100;i++)S.snow.push({x:rand(0,W),y:rand(0,H),v:rand(35,140),r:rand(2,5)})}
 function showSplash(){
  S.instructionOpen=false;$('instructionsPanel').classList.add('hidden');S.mode='menu';stopMusic();
  $('menuTitle').textContent="SANTA'S CHRISTMAS DELIVERY";
@@ -233,15 +240,15 @@ function gameOver(){
 function fire(){
  if(S.mode!=='playing'||S.fireCooldown>0||S.ammo<=0)return;
  S.ammo--;let w=weapons[S.weapon],p=S.player;S.fireCooldown=w.rate;S.stats.shots++;
- // Fire toward the active steering direction; default is forward.
- let dx=S.aimX,dy=S.aimY,len=Math.hypot(dx,dy)||1;dx/=len;dy/=len;
- const muzzleX=p.x+52+dx*54,muzzleY=p.y+30+dy*30;
+ // Fire horizontally only: right is forward, left is backward. Vertical steering is ignored.
+ const dir=S.aimX<-.18?-1:1;
+ const muzzleX=dir<0?p.x-12:p.x+105,muzzleY=p.y+30;
  let add=(x,y,vx,vy,gravity,kind,damage=1)=>S.shots.push({x,y,vx,vy,gravity,kind,damage,age:0});
- if(w.kind==='drop')add(muzzleX,muzzleY,dx*390,dy*390-95,760,'snow');
- if(w.kind==='arc')add(muzzleX,muzzleY,dx*680,dy*680-120,650,'arc');
- if(w.kind==='straight')add(muzzleX,muzzleY,dx*w.speed,dy*w.speed-(w.speed>1800?0:80),w.speed>1800?0:180,'ice');
- if(w.kind==='double'){add(muzzleX,muzzleY-12,dx*w.speed,dy*w.speed-65,160,'ice');add(muzzleX,muzzleY+12,dx*w.speed,dy*w.speed+65,160,'ice')}
- if(w.kind==='flame'){for(let i=0;i<3;i++){let spread=(i-1)*.16,fx=dx*Math.cos(spread)-dy*Math.sin(spread),fy=dx*Math.sin(spread)+dy*Math.cos(spread);add(muzzleX,muzzleY,fx*rand(680,880),fy*rand(680,880),360,'fire',1)}}
+ if(w.kind==='drop')add(muzzleX,muzzleY,dir*390,-95,760,'snow');
+ if(w.kind==='arc')add(muzzleX,muzzleY,dir*680,-365,650,'arc');
+ if(w.kind==='straight')add(muzzleX,muzzleY,dir*w.speed,-(w.speed>1800?145:215),w.speed>1800?380:520,'ice');
+ if(w.kind==='double'){add(muzzleX,muzzleY-12,dir*w.speed,-245,500,'ice');add(muzzleX,muzzleY+12,dir*w.speed,-135,500,'ice')}
+ if(w.kind==='flame'){for(let i=0;i<3;i++)add(muzzleX,muzzleY+rand(8,40),dir*rand(680,880),rand(-210,-60),920,'fire',1)}
  if(w.kind==='flame')sfx('flame');else sfx('shoot');
 }
 function dropParcel(){if(S.mode!=='playing'||S.packages<=0)return;S.packages--;S.refill=0;let p=S.player;let groundVelocity=p.vx+S.worldSpeed;let vx=Math.max(0,groundVelocity)*.48-S.worldSpeed;S.parcels.push({x:p.x+102,y:p.y+45,vx,vy:20,life:5,done:false});sfx('drop')}
@@ -535,7 +542,7 @@ function draw(){drawSky();for(let b of S.buildings)drawBuilding(b);drawSanta();f
  for(let a of S.particles){ctx.globalAlpha=clamp(a.life/a.max,0,1);if(a.shape==='glow'||a.shape==='cloud'){ctx.fillStyle=a.color;ctx.globalAlpha*=.7;ctx.beginPath();ctx.arc(a.x,a.y,a.size,0,Math.PI*2);ctx.fill()}else if(a.shape==='ring'){ctx.strokeStyle=a.color;ctx.lineWidth=7;ctx.beginPath();ctx.arc(a.x,a.y,a.size*(1-a.life/a.max*.35),0,Math.PI*2);ctx.stroke()}else if(a.shape==='spark'){ctx.strokeStyle=a.color;ctx.lineWidth=Math.max(2,a.size*.22);ctx.beginPath();ctx.moveTo(a.x-a.size,a.y);ctx.lineTo(a.x+a.size,a.y);ctx.moveTo(a.x,a.y-a.size);ctx.lineTo(a.x,a.y+a.size);ctx.stroke()}else if(a.shape==='star'){ctx.fillStyle=a.color;ctx.fillRect(a.x,a.y,a.size,a.size)}else rect(a.x,a.y,a.size,a.size,a.color)}ctx.globalAlpha=1;
  for(let t of S.texts){ctx.globalAlpha=clamp(t.life/t.max,0,1);ctx.fillStyle=t.color;ctx.font=`bold ${t.size}px monospace`;ctx.textAlign='center';ctx.fillText(t.text,t.x,t.y)}ctx.globalAlpha=1;
  for(let z of S.snow)rect(z.x,z.y,z.r,z.r,'#d9e8ef');
- ctx.save();ctx.globalAlpha=.48;ctx.fillStyle='#d5e6ed';ctx.font='bold 17px monospace';ctx.textAlign='right';ctx.fillText('v1.19',W-18,H-18);ctx.restore();
+ ctx.save();ctx.globalAlpha=.48;ctx.fillStyle='#d5e6ed';ctx.font='bold 17px monospace';ctx.textAlign='right';ctx.fillText('v1.20',W-18,H-18);ctx.restore();
 }
 function hud(){ $('score').textContent=String(S.score).padStart(6,'0');$('lives').textContent='♥ '.repeat(S.lives).trim()||'—';$('healthText').textContent=Math.round(S.health)+'%';$('healthBar').style.width=S.health+'%';$('healthBar').style.background=S.health<30?'#ee5b55':S.health<60?'#eec45d':'#61d28a';$('weapon').textContent=weapons[S.weapon].name+' · '+S.ammo;$('packages').textContent=S.packages+' / 10';$('speed').textContent=(S.worldSpeed/C.baseSpeed).toFixed(1)+'×'}
 function loop(ts){if(!S.last)S.last=ts;let frame=Math.min(.05,(ts-S.last)/1000);S.last=ts;
