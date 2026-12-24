@@ -59,10 +59,30 @@ button,select{font:inherit}button{background:#ffd66b;color:#15243a;border:0;padd
 .paused-overlay .hint,
 .paused-overlay #record{display:none!important}
 .paused-overlay .dialog{padding-top:12px}
+
+#leaderboardPanel{position:absolute;z-index:5;left:2%;right:2%;bottom:2%;display:grid;grid-template-columns:1fr 1fr;gap:10px;pointer-events:none}
+.leaderboard-card{min-width:0;background:rgba(7,19,33,.94);border:2px solid #d5b45b;padding:7px 10px;box-shadow:3px 3px #020914}
+.leaderboard-card h3{margin:0 0 5px;text-align:center;color:#ffd66b;font-size:clamp(10px,1.15vw,17px);letter-spacing:1px}
+.leaderboard-card ol{margin:0;padding:0;list-style:none;font-size:clamp(8px,.82vw,12px);color:#e8f1f8;counter-reset:rank}
+.leaderboard-card li{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-bottom:1px solid #29445c;white-space:nowrap;overflow:hidden}
+.leaderboard-card li:last-child{border:0}.leaderboard-card li span:first-child{overflow:hidden;text-overflow:ellipsis}
+#leaderboardStatus{grid-column:1/-1;font-size:9px;color:#91a9bd;text-align:center;margin:0;text-shadow:1px 1px #000}
+#scoreEntry{position:absolute;z-index:12;inset:0;background:#06111ddd;display:flex;align-items:center;justify-content:center;padding:14px}
+#scoreEntry.hidden{display:none!important}#scoreEntry .entry-card{width:min(440px,94%);background:#10243a;border:3px solid #ffd66b;padding:22px;text-align:center;box-shadow:8px 8px #020914}
+#scoreEntry h2{color:#ffd66b;margin:0 0 8px;font-size:clamp(20px,4vw,30px)}#scoreEntry p{color:#e4edf5;font-size:13px}
+#scoreName{display:block;width:100%;font:bold 20px ui-monospace,monospace;text-align:center;text-transform:none;padding:12px;margin:12px 0;background:#f7f3e8;color:#14243a;border:2px solid #d6b65d;border-radius:4px;user-select:text;-webkit-user-select:text}
+#scoreEntry button{min-width:130px}#scoreEntry .entry-note{font-size:10px;color:#9eb6c9}
+@media(max-width:600px){#leaderboardPanel{left:1%;right:1%;bottom:1%;gap:5px}.leaderboard-card{padding:5px 6px}.leaderboard-card h3{font-size:9px}.leaderboard-card ol{font-size:7px}.leaderboard-card li{padding:1px 0}#leaderboardStatus{font-size:7px}}
+#scoreEntry{position:absolute;z-index:12;inset:0;background:#06111ddd;display:flex;align-items:center;justify-content:center;padding:14px}
+#scoreEntry.hidden{display:none!important}#scoreEntry .entry-card{width:min(440px,94%);background:#10243a;border:3px solid #ffd66b;padding:22px;text-align:center;box-shadow:8px 8px #020914}
+#scoreEntry h2{color:#ffd66b;margin:0 0 8px;font-size:clamp(20px,4vw,30px)}#scoreEntry p{color:#e4edf5;font-size:13px}
+#scoreName{display:block;width:100%;font: bold 20px ui-monospace,monospace;text-align:center;text-transform:none;padding:12px;margin:12px 0;background:#f7f3e8;color:#14243a;border:2px solid #d6b65d;border-radius:4px;user-select:text;-webkit-user-select:text}
+#scoreEntry button{min-width:130px}#scoreEntry .entry-note{font-size:10px;color:#9eb6c9}
 </style></head>
 <body><main id="app">
-<header><div><h1>SANTA'S CHRISTMAS DELIVERY</h1><div class="sub">8-BIT ARCADE · ENDLESS WINTER WORLD</div></div><div class="sub">VERSION 1.31 – AUDIO RESTORE</div></header>
+<header><div><h1>SANTA'S CHRISTMAS DELIVERY</h1><div class="sub">8-BIT ARCADE · ENDLESS WINTER WORLD</div></div><div class="sub">VERSION 1.33 – GITHUB TOP 10</div></header>
 <div class="stage"><canvas id="game" width="1920" height="1080" aria-label="Game screen"></canvas>
+<div id="scoreEntry" class="hidden" role="dialog" aria-modal="true" aria-labelledby="scoreEntryTitle"><div class="entry-card"><h2 id="scoreEntryTitle">TOP 10 SCORE!</h2><p id="scoreEntryMessage">Enter your name for the global leaderboard.</p><form id="scoreForm"><input id="scoreName" name="name" type="text" inputmode="text" maxlength="16" minlength="1" autocomplete="nickname" autocapitalize="words" spellcheck="false" placeholder="YOUR NAME" required><button type="submit" id="scoreSubmit">SAVE SCORE</button></form><p class="entry-note">1–16 characters · letters (ÅÄÖ), numbers, spaces, _ and -</p><p id="scoreEntryStatus" aria-live="polite"></p></div></div>
 <div id="touchControls" class="touch-controls" aria-label="Touch game controls">
 <div class="touch-actions" id="touchActions">
     <button class="touch-action shoot" id="touchShoot">FIRE</button>
@@ -98,14 +118,90 @@ button,select{font:inherit}button{background:#ffd66b;color:#15243a;border:0;padd
 <button class="secondary hidden" id="settingsRestart">RESTART GAME</button>
 </div>
 <div id="statsPanel" class="hidden"></div>
+
 <button id="primary">START GAME</button><button class="secondary hidden" id="menuRestart">RESTART</button><button class="secondary" id="settingsButton">SETTINGS</button><button class="secondary" id="fullscreenButton">FULL SCREEN</button>
-<p id="record">HIGH SCORE: 0</p></div></div></div>
+<p id="record">HIGH SCORE: 0</p></div></div>
+<div id="leaderboardPanel" aria-label="Global high scores">
+ <section class="leaderboard-card"><h3>COMPUTER TOP 10</h3><ol id="computerLeaderboard"><li>Loading…</li></ol></section>
+ <section class="leaderboard-card"><h3>MOBILE TOP 10</h3><ol id="mobileLeaderboard"><li>Loading…</li></ol></section>
+ <p id="leaderboardStatus">GLOBAL HIGH SCORES</p>
+</div>
+</div>
 </main>
+<script src="./github-config.js"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
 const W=1920,H=1080,STEP=1/120;
 const C={baseSpeed:125,maxSpeed:1499,worldAccel:6.5,playerAccel:780,friction:2.15,maxPlayer:490,gravity:850,packageRefill:.55,packageMax:50,damagePerSecond:32,damageRecovery:0,invulnerable:.48,birdStart:3,birdMax:24};
+// GitHub-backed shared leaderboard. The public token is intentionally client-side per owner's chosen risk.
+const GH=window.SANTA_GITHUB||{};
+const GH_TOKEN=GH.token||'';
+const GH_REPO=GH.repository||'bengtzon/santas-christmas-delivery';
+const GH_BRANCH=GH.branch||'main';
+const GH_PATH=GH.path||'highscores.json';
+const GH_API='https://api.github.com/repos/'+GH_REPO+'/contents/'+GH_PATH;
+let leaderboardData={computer:[],mobile:[]},pendingScore=0,pendingDevice='computer',scoreSubmissionBusy=false;
+const isMobileDevice=()=>matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+function validScoreName(v){return /^[A-Za-z0-9 ÅÄÖåäö_-]{1,16}$/.test(v.trim())}
+function decodeGitHubContent(encoded){const binary=atob(encoded.replace(/\s/g,''));const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));return new TextDecoder().decode(bytes)}
+function encodeGitHubContent(value){const bytes=new TextEncoder().encode(value);let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(binary)}
+async function githubRequest(method='GET',body=null){
+ if(!GH_TOKEN)throw new Error('GitHub token is missing in github-config.js');
+ const r=await fetch(GH_API+'?ref='+encodeURIComponent(GH_BRANCH),{method,headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+GH_TOKEN,'X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
+ const out=await r.json().catch(()=>({}));if(!r.ok)throw new Error('GitHub API '+r.status+': '+(out.message||'request failed'));return out;
+}
+async function readLeaderboard(){
+ const file=await githubRequest('GET');const parsed=JSON.parse(decodeGitHubContent(file.content||''));
+ return {sha:file.sha,data:{computer:Array.isArray(parsed.computer)?parsed.computer:[],mobile:Array.isArray(parsed.mobile)?parsed.mobile:[]}};
+}
+function renderLeaderboard(){
+ for(const device of ['computer','mobile']){
+  const list=$(device+'Leaderboard');list.replaceChildren();const rows=leaderboardData[device].slice(0,10);
+  if(!rows.length){const li=document.createElement('li');li.textContent='Be the first to score!';list.append(li);continue}
+  rows.forEach((row,i)=>{const li=document.createElement('li'),name=document.createElement('span'),score=document.createElement('b');name.textContent=(i+1)+'. '+String(row.name||'Player');score.textContent=Number(row.score||0).toLocaleString('en-US');li.append(name,score);list.append(li)});
+ }
+}
+async function loadLeaderboard(){
+ const status=$('leaderboardStatus');
+ try{const latest=await readLeaderboard();leaderboardData=latest.data;for(const k of ['computer','mobile'])leaderboardData[k].sort((a,b)=>Number(b.score)-Number(a.score));renderLeaderboard();status.textContent='GLOBAL TOP 10 · LIVE';return leaderboardData}
+ catch(e){status.textContent=GH_TOKEN?'LEADERBOARD UNAVAILABLE · '+e.message:'ADD TOKEN IN GITHUB-CONFIG.JS';return leaderboardData}
+}
+function qualifies(rows,score){return rows.length<10||score>Number(rows[rows.length-1]?.score||0)}
+async function checkLeaderboardScore(score){
+ if(score<=0)return;pendingDevice=isMobileDevice()?'mobile':'computer';
+ const rows=(await loadLeaderboard())[pendingDevice];
+ if(qualifies(rows,score)){
+  pendingScore=score;$('scoreName').value='';$('scoreEntryStatus').textContent='';
+  $('scoreEntryTitle').textContent=pendingDevice==='mobile'?'MOBILE TOP 10!':'COMPUTER TOP 10!';
+  $('scoreEntryMessage').textContent='Your score: '+score.toLocaleString('en-US')+'. Enter your name for the leaderboard.';
+  $('scoreEntry').classList.remove('hidden');setTimeout(()=>$('scoreName').focus(),100);
+ }
+}
+async function saveLeaderboardScore(name,score,device){
+ const entry={id:(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2)),name,score:Number(score),date:new Date().toISOString()};
+ for(let attempt=0;attempt<5;attempt++){
+  const latest=await readLeaderboard(),rows=latest.data[device];
+  if(rows.some(x=>x.id===entry.id))return true;
+  rows.push(entry);rows.sort((a,b)=>Number(b.score)-Number(a.score));latest.data[device]=rows.slice(0,10);
+  if(!latest.data[device].some(x=>x.id===entry.id))return false;
+  const payload={message:'Update '+device+' high scores',content:encodeGitHubContent(JSON.stringify(latest.data,null,2)+'\n'),sha:latest.sha,branch:GH_BRANCH};
+  try{await githubRequest('PUT',payload);return true}catch(e){if(!/409|422/.test(e.message)||attempt===4)throw e;await new Promise(r=>setTimeout(r,250*(attempt+1)));}
+ }
+ return false;
+}
+$('scoreForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(scoreSubmissionBusy)return;
+ const name=$('scoreName').value.trim();if(!validScoreName(name)){$('scoreEntryStatus').textContent='Use 1–16 letters, numbers, spaces, _ or -.';return}
+ scoreSubmissionBusy=true;$('scoreSubmit').disabled=true;$('scoreEntryStatus').textContent='Saving score to GitHub…';
+ try{
+  const saved=await saveLeaderboardScore(name,pendingScore,pendingDevice);
+  if(saved){$('scoreEntryStatus').textContent='SCORE SAVED!';await loadLeaderboard();setTimeout(()=>$('scoreEntry').classList.add('hidden'),1200)}
+  else{$('scoreEntryStatus').textContent='Your score is no longer in the top 10.';await loadLeaderboard();setTimeout(()=>$('scoreEntry').classList.add('hidden'),2200)}
+ }catch(err){$('scoreEntryStatus').textContent='Could not save: '+err.message}
+ finally{scoreSubmissionBusy=false;$('scoreSubmit').disabled=false}
+});
+
 const S={mode:'menu',testInvulnerable:false,testSequence:[],shields:3,level:1,boss:null,bossSpawned:false,levelTimer:0,shield:null,time:0,worldSpeed:C.baseSpeed,scroll:0,score:0,lives:3,health:100,weapon:0,packages:50,refill:0,ammo:999,ammoMax:999,ammoRefill:0,shots:[],parcels:[],buildings:[],birds:[],drops:[],particles:[],texts:[],snow:[],player:{x:330,y:310,vx:0,vy:0,invuln:0},stats:{hits:0,misses:0,birds:0,pickups:0,shots:0,damageEvents:0},held:{},touchTarget:null,aimX:1,aimY:0,autoFire:false,fireCooldown:0,spawnBird:0,spawnDrop:0,acc:0,last:0,record:0,highestWeapon:0,medal:[]};
 const weapons=[
 {name:'SNOWBALL I',rate:.72,kind:'drop',speed:260,range:125},
@@ -231,6 +327,7 @@ function missEffect(x,y){
 function spawnBuilding(x){let w=rand(300,480),roof=rand(790,920),count=Math.random()<.45?2:3,cs=[];for(let i=0;i<count;i++){let offset=55+i*((w-110)/Math.max(1,count-1))+rand(-12,12),height=rand(75,135),width=rand(35,47);cs.push({offset,height,width,value:Math.round(100+height*.7),difficulty:height/100})}S.buildings.push({x,w,roof,cs,style:Math.floor(rand(0,4)),lights:Math.floor(rand(2,7))})}
 function reset(){S.level=1;S.boss=null;S.bossSpawned=false;S.levelTimer=0;S.shield=null;S.shields=3;S.time=0;S.scroll=0;S.worldSpeed=C.baseSpeed;S.score=0;S.lives=3;S.health=100;S.weapon=0;S.highestWeapon=0;S.packages=C.packageMax;S.ammo=999;S.ammoRefill=0;S.refill=0;S.shots=[];S.bossShots=[];S.parcels=[];S.buildings=[];S.birds=[];S.drops=[];S.particles=[];S.texts=[];S.stats={hits:0,misses:0,birds:0,pickups:0,shots:0,damageEvents:0};S.player={x:330,y:300,vx:0,vy:0,invuln:0};S.fireCooldown=0;S.spawnBird=4;S.spawnDrop=14;let x=160;while(x<W+1000){spawnBuilding(x);x+=S.buildings.at(-1).w+rand(25,75)}for(let i=0;i<100;i++)S.snow.push({x:rand(0,W),y:rand(0,H),v:rand(35,140),r:rand(2,5)})}
 function showSplash(){
+ $('leaderboardPanel').style.display='grid';loadLeaderboard();
  S.instructionOpen=false;$('instructionsPanel').classList.add('hidden');S.mode='menu';stopMusic();
  $('menuTitle').textContent="SANTA'S CHRISTMAS DELIVERY";
  $('menuText').textContent='PRESS FIRE TO PLAY';
@@ -272,6 +369,7 @@ function showPause(){
  S.mode='paused';
 }
 function start(){
+ $('leaderboardPanel').style.display='none';$('scoreEntry').classList.add('hidden');
  try{const ac=audioReady();ac?.resume?.();}catch(e){}
  S.autoFire=false;$('touchShoot').classList.remove('active');$('touchShoot').textContent='FIRE';
  if(matchMedia('(pointer:coarse)').matches&&!document.fullscreenElement){try{$('app').requestFullscreen?.().catch(()=>{})}catch(e){}}
@@ -518,7 +616,7 @@ function drawSplash(){
  ctx.textAlign='center';ctx.textBaseline='middle';
  ctx.font='bold 112px monospace';ctx.lineWidth=18;ctx.strokeStyle='#78283a';ctx.strokeText("SANTA'S CHRISTMAS DELIVERY",W/2,H/2-145);
  ctx.fillStyle='#ffe18a';ctx.fillText("SANTA'S CHRISTMAS DELIVERY",W/2,H/2-145);
- ctx.font='bold 30px monospace';ctx.fillStyle='#ffe18a';ctx.shadowColor='#000';ctx.shadowBlur=9;ctx.fillText('VERSION 1.31',W/2,H/2-65);
+ ctx.font='bold 30px monospace';ctx.fillStyle='#ffe18a';ctx.shadowColor='#000';ctx.shadowBlur=9;ctx.fillText('VERSION 1.33',W/2,H/2-65);
  ctx.font='bold 48px monospace';ctx.fillStyle='#fff';ctx.shadowColor='#172b46';ctx.shadowBlur=12;ctx.fillText('PRESS FIRE TO PLAY',W/2,H/2+30);
  ctx.font='bold 34px monospace';ctx.fillStyle='#bdefff';ctx.shadowBlur=0;ctx.fillText('ESC FOR INSTRUCTIONS',W/2,H/2+105);
  ctx.font='bold 22px monospace';ctx.fillStyle='#d5e6f0';ctx.fillText('HIGH SCORE  '+S.record.toLocaleString('en-US'),W/2,H/2+160);
@@ -710,7 +808,7 @@ function draw(){drawSky();for(let b of S.buildings)drawBuilding(b);drawSanta();d
  for(let a of S.particles){ctx.globalAlpha=clamp(a.life/a.max,0,1);if(a.shape==='glow'||a.shape==='cloud'){ctx.fillStyle=a.color;ctx.globalAlpha*=.7;ctx.beginPath();ctx.arc(a.x,a.y,a.size,0,Math.PI*2);ctx.fill()}else if(a.shape==='ring'){ctx.strokeStyle=a.color;ctx.lineWidth=7;ctx.beginPath();ctx.arc(a.x,a.y,a.size*(1-a.life/a.max*.35),0,Math.PI*2);ctx.stroke()}else if(a.shape==='spark'){ctx.strokeStyle=a.color;ctx.lineWidth=Math.max(2,a.size*.22);ctx.beginPath();ctx.moveTo(a.x-a.size,a.y);ctx.lineTo(a.x+a.size,a.y);ctx.moveTo(a.x,a.y-a.size);ctx.lineTo(a.x,a.y+a.size);ctx.stroke()}else if(a.shape==='star'){ctx.fillStyle=a.color;ctx.fillRect(a.x,a.y,a.size,a.size)}else rect(a.x,a.y,a.size,a.size,a.color)}ctx.globalAlpha=1;
  for(let t of S.texts){ctx.globalAlpha=clamp(t.life/t.max,0,1);ctx.fillStyle=t.color;ctx.font=`bold ${t.size}px monospace`;ctx.textAlign='center';ctx.fillText(t.text,t.x,t.y)}ctx.globalAlpha=1;
  for(let z of S.snow)rect(z.x,z.y,z.r,z.r,'#d9e8ef');
- ctx.save();ctx.globalAlpha=.48;ctx.fillStyle='#d5e6ed';ctx.font='bold 17px monospace';ctx.textAlign='right';ctx.fillText('v1.20',W-18,H-18);ctx.restore();
+ ctx.save();ctx.globalAlpha=.48;ctx.fillStyle='#d5e6ed';ctx.font='bold 17px monospace';ctx.textAlign='right';ctx.fillText('v1.32',W-18,H-18);ctx.restore();
 }
 function hud(){ $('score').textContent=String(S.score).padStart(6,'0');$('lives').textContent='♥ '.repeat(S.lives).trim()||'—';$('healthText').textContent=Math.round(S.health)+'%';$('healthBar').style.width=S.health+'%';$('healthBar').style.background=S.health<30?'#ee5b55':S.health<60?'#eec45d':'#61d28a';$('weapon').textContent=weapons[S.weapon].name+' · '+S.ammo;$('packages').textContent=S.packages+' / 10';$('speed').textContent=(S.worldSpeed/C.baseSpeed).toFixed(1)+'×'}
 function loop(ts){if(!S.last)S.last=ts;let frame=Math.min(.05,(ts-S.last)/1000);S.last=ts;
@@ -727,10 +825,12 @@ function loop(ts){if(!S.last)S.last=ts;let frame=Math.min(.05,(ts-S.last)/1000);
    S.deathTimer-=frame;
    for(let a of S.particles){if(!a.anchored){a.x+=a.vx*frame;a.y+=a.vy*frame;a.vy+=420*frame;a.vx*=Math.exp(-.6*frame)}a.life-=frame}
    S.particles=S.particles.filter(a=>a.life>0);
-   if(S.deathTimer<=0){S.mode='over';if(S.score>S.record){S.record=S.score;try{localStorage.setItem('santaRecord',S.score)}catch(e){}}}
+   if(S.deathTimer<=0){S.mode='over';if(S.score>S.record){S.record=S.score;try{localStorage.setItem('santaRecord',S.score)}catch(e){}}checkLeaderboardScore(S.score)}
  }
  draw();if(S.mode==='menu')drawSplash();if(['playing','countdown','dying','over','levelup'].includes(S.mode))drawArcadeHud();if(S.mode==='levelup')drawLevelUp();if(S.mode==='countdown')drawCountdown();if(S.mode==='dying')drawDeath();if(S.mode==='lifeLost')drawLifeLost();if(S.mode==='over')drawGameOver();requestAnimationFrame(loop)}
 function keyDown(e){
+ if(!$('scoreEntry').classList.contains('hidden')){if(e.target!==$('scoreName'))e.preventDefault();return}
+ if(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement)return;
  let k=e.key,low=k.toLowerCase();
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(k))e.preventDefault();
  if(k==='Escape'){
@@ -826,7 +926,7 @@ $('touchDrop').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropa
 $('touchShield').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();registerTestPress('shield');activateShield();});
 $('touchPause').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();pause();});
 document.addEventListener('contextmenu',e=>{if(e.target.closest('#app'))e.preventDefault()});
-document.addEventListener('selectstart',e=>{if(e.target.closest('#app'))e.preventDefault()});
+document.addEventListener('selectstart',e=>{if(e.target.closest('#app')&&!e.target.closest('#scoreName'))e.preventDefault()});
 document.addEventListener('dragstart',e=>{if(e.target.closest('#app'))e.preventDefault()});
 document.addEventListener('dblclick',e=>{if(e.target.closest('#app'))e.preventDefault()});
 
@@ -849,6 +949,6 @@ $('settingsButton').onclick=()=>{
  }
 };
 
-loadPrefs();reset();showSplash();requestAnimationFrame(loop);
+loadPrefs();reset();showSplash();loadLeaderboard();requestAnimationFrame(loop);
 })();
 </script></body></html>
