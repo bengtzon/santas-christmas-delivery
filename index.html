@@ -23,7 +23,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pi
 .paused-overlay .dialog h2{font-size:22px;margin-bottom:3px}
 .paused-overlay .dialog p{margin:4px 0;font-size:11px}
 .paused-overlay .dialog button{padding:8px 13px;margin:3px;font-size:12px}.paused-overlay #fullscreenButton,.paused-overlay #menuRestart{display:none}
-.test-toggle{position:absolute;right:clamp(5px,1vw,14px);bottom:clamp(48px,7vw,62px);z-index:9;pointer-events:auto;background:#ffe18a;color:#14243a;border:2px solid #fff;font:bold 12px monospace;padding:7px 12px;border-radius:6px}
+.test-toggle{position:absolute;right:clamp(5px,1vw,14px);bottom:2px;height:clamp(30px,4.6vw,38px);box-sizing:border-box;z-index:9;pointer-events:auto;background:#ffe18a;color:#14243a;border:2px solid #fff;font:bold 12px monospace;padding:7px 12px;border-radius:6px}
 .test-toggle.hidden{display:none}
 .dialog h2{color:#ffd66b;font-size:clamp(20px,3vw,34px);margin:0 0 12px}.dialog p{font-size:clamp(11px,1.1vw,14px);line-height:1.55;color:#d4e0ea}
 button,select{font:inherit}button{background:#ffd66b;color:#15243a;border:0;padding:11px 17px;margin:5px;font-weight:bold;cursor:pointer}button.secondary{background:#b6d2e5}button:hover{filter:brightness(1.12)}
@@ -53,6 +53,12 @@ button,select{font:inherit}button{background:#ffd66b;color:#15243a;border:0;padd
  .touch-controls{inset:0}
  .touch-actions{left:max(5px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom))}
 }
+
+.paused-overlay #menuTitle,
+.paused-overlay #menuText,
+.paused-overlay .hint,
+.paused-overlay #record{display:none!important}
+.paused-overlay .dialog{padding-top:12px}
 </style></head>
 <body><main id="app">
 <header><div><h1>SANTA'S CHRISTMAS DELIVERY</h1><div class="sub">8-BIT ARCADE · ENDLESS WINTER WORLD</div></div><div class="sub">VERSION 1.21 – BOSS & WEAPON EXPANSION</div></header>
@@ -108,9 +114,9 @@ const weapons=[
 {name:'ICE BULLET 2',rate:.2,kind:'straight',speed:2300,range:3450},
 {name:'ICE BULLET 3',rate:.27,kind:'double',speed:2050,range:3400},
 {name:'STAR LANCE',rate:.19,kind:'lance',speed:3000,range:4100},
-{name:'FLAME THROWER',rate:.105,kind:'flame',speed:820,range:520},
+{name:'FLAME THROWER',rate:.105,kind:'flame',speed:650,range:300},
 {name:'FROST BURST',rate:.26,kind:'burst',speed:1650,range:1950},
-{name:'NORTH POLE CANNON',rate:.38,kind:'cannon',speed:2150,range:4500}
+{name:'NORTH POLE CANNON',rate:.22,kind:'cannon',speed:3000,range:4500}
 ];
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
@@ -273,7 +279,7 @@ function fire(){
  if(w.kind==='arc')add(muzzleX,muzzleY,dir*680,-365,650,'arc');
  if(w.kind==='straight')add(muzzleX,muzzleY,dir*w.speed,-(w.speed>1800?145:215),w.speed>1800?380:520,'ice');
  if(w.kind==='double'){add(muzzleX,muzzleY-12,dir*w.speed,-245,500,'ice');add(muzzleX,muzzleY+12,dir*w.speed,-135,500,'ice')}
- if(w.kind==='flame'){for(let i=0;i<3;i++)add(muzzleX,muzzleY+rand(8,40),dir*rand(760,980),rand(-210,-60),920,'fire',1.5)}
+ if(w.kind==='flame'){for(let i=0;i<3;i++)add(muzzleX,muzzleY+rand(8,40),dir*650,rand(-8,8),0,'fire',1.5)}
  if(w.kind==='burst'){for(let i=-2;i<=2;i++)add(muzzleX,muzzleY+i*13,dir*rand(1250,1600),i*115-120,360,'frost',2)}
  if(w.kind==='lance'){add(muzzleX,muzzleY,dir*3200,-80,150,'lance',5)}
  if(w.kind==='cannon'){for(let i=0;i<3;i++)add(muzzleX,muzzleY+(i-1)*17,dir*2250,(i-1)*115-100,280,'cannon',6)}
@@ -297,7 +303,7 @@ function damage(amount,source){
    // Reset part of the Christmas Rush and weapon progression after losing a life.
    S.time=Math.max(0,S.time-13);
    S.worldSpeed=Math.max(C.baseSpeed,S.worldSpeed-13*C.worldAccel);
-   S.ammo=Math.max(36,Math.min(S.ammo,48));S.health=100;
+   S.weapon=Math.max(0,S.weapon-1);S.ammo=Math.max(36,Math.min(S.ammo,48));S.health=100;
    p.vx=0;p.vy=0;p.invuln=2.8;
    S.held={};S.touchTarget=null;S.fireCooldown=0;
    S.lifeLostTimer=1.75;S.mode='lifeLost';
@@ -422,7 +428,7 @@ function update(dt){
  if(!resolved&&(q.y>H+30||q.life<=0)){S.score=Math.max(0,S.score-10);S.stats.misses++;missEffect(q.x,q.y);q.done=true}}
  S.parcels=S.parcels.filter(q=>!q.done);
  for(let s of S.shots){
-   s.age+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy+=s.gravity*dt;
+   s.age+=dt;if(s.kind==='fire'&&s.age>.46)s.dead=true;s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy+=s.gravity*dt;
    // Small air drag makes falling shots curve naturally without abruptly stopping.
    s.vx*=Math.exp(-.018*dt);
    for(const enemyShot of S.bossShots||[]){
@@ -486,7 +492,7 @@ function drawSplash(){
  ctx.textAlign='center';ctx.textBaseline='middle';
  ctx.font='bold 112px monospace';ctx.lineWidth=18;ctx.strokeStyle='#78283a';ctx.strokeText("SANTA'S CHRISTMAS DELIVERY",W/2,H/2-145);
  ctx.fillStyle='#ffe18a';ctx.fillText("SANTA'S CHRISTMAS DELIVERY",W/2,H/2-145);
- ctx.font='bold 30px monospace';ctx.fillStyle='#ffe18a';ctx.shadowColor='#000';ctx.shadowBlur=9;ctx.fillText('VERSION 1.26',W/2,H/2-65);
+ ctx.font='bold 30px monospace';ctx.fillStyle='#ffe18a';ctx.shadowColor='#000';ctx.shadowBlur=9;ctx.fillText('VERSION 1.28',W/2,H/2-65);
  ctx.font='bold 48px monospace';ctx.fillStyle='#fff';ctx.shadowColor='#172b46';ctx.shadowBlur=12;ctx.fillText('PRESS FIRE TO PLAY',W/2,H/2+30);
  ctx.font='bold 34px monospace';ctx.fillStyle='#bdefff';ctx.shadowBlur=0;ctx.fillText('ESC FOR INSTRUCTIONS',W/2,H/2+105);
  ctx.font='bold 22px monospace';ctx.fillStyle='#d5e6f0';ctx.fillText('HIGH SCORE  '+S.record.toLocaleString('en-US'),W/2,H/2+160);
@@ -754,7 +760,7 @@ function clearTouch(e){
 
 const testSequence=[];
 function registerTestPress(name){
- const target=['fire','drop','fire','drop'];
+ const target=['fire','shield','drop','shield','fire'];
  testSequence.push(name);if(testSequence.length>target.length)testSequence.shift();
  if(testSequence.length===target.length&&testSequence.every((v,i)=>v===target[i])){
    const enabling=$('testToggle').classList.contains('hidden');
@@ -791,7 +797,7 @@ $('touchDrop').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropa
  if(S.mode==='menu'||S.mode==='over'){start();return}
  if(S.mode==='playing')dropParcel()});
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>$('touchDrop').addEventListener(t,()=> $('touchDrop').classList.remove('active')));
-$('touchShield').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();activateShield();});
+$('touchShield').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();registerTestPress('shield');activateShield();});
 $('touchPause').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();pause();});
 document.addEventListener('contextmenu',e=>{if(e.target.closest('#app'))e.preventDefault()});
 document.addEventListener('selectstart',e=>{if(e.target.closest('#app'))e.preventDefault()});
