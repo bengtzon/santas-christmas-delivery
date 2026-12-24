@@ -24,11 +24,14 @@ button,select{font:inherit}button{background:#ffd66b;color:#15243a;border:0;padd
 .touch-controls{display:none;position:absolute;inset:0;z-index:4;pointer-events:none;touch-action:none;user-select:none}
 .touch-actions{position:absolute;left:clamp(5px,1vw,14px);bottom:2px;display:grid;gap:4px;pointer-events:auto}
 .touch-action{margin:0;padding:0;border:1.5px solid #d5e7f4;background:#15334dcc;color:#fff;font-weight:900;text-shadow:1px 2px #000;box-shadow:0 2px 0 #071321aa;touch-action:none;user-select:none;-webkit-user-select:none;height:clamp(30px,4.6vw,38px);width:clamp(38px,5.4vw,48px);border-radius:8px;font-size:clamp(7px,1vw,9px);letter-spacing:.2px}
-.touch-actions{grid-template-columns:repeat(3,clamp(38px,5.4vw,48px));align-items:end}
+.touch-actions{grid-template-columns:repeat(3,clamp(38px,5.4vw,48px));align-items:end;column-gap:clamp(12px,2.4vw,24px)}
 .touch-action.shoot{background:#a52d32dd}.touch-action.drop{background:#24764edd}.touch-action.pause{background:#536b82dd}
 .touch-action.active{filter:brightness(1.45);transform:translateY(2px);box-shadow:none}
+.test-panel{position:absolute;left:0;bottom:48px;display:flex;flex-direction:column;gap:5px;padding:8px;background:#071321ed;border:2px solid #ffe18a;border-radius:8px;min-width:145px;z-index:8;pointer-events:auto}
+.test-panel.hidden{display:none}.test-title{font:bold 11px monospace;color:#ffe18a;text-align:center}
+.test-panel button{margin:0;padding:7px 8px;font:bold 10px monospace;background:#244b69;color:#fff;border:1px solid #a9d8f0;border-radius:5px}
 @media (pointer:coarse),(max-width:760px){.touch-controls{display:block}.stage{overflow:hidden}canvas{touch-action:none}}
-@media (max-width:520px){main{padding:2px}header{display:none}.hud{grid-template-columns:repeat(3,minmax(0,1fr))}.stat{padding:4px 5px}.stat small{font-size:8px;letter-spacing:1px}.stat b{font-size:11px}.touch-actions{left:4px;bottom:2px;grid-template-columns:repeat(3,36px)}.touch-action{width:36px;height:29px;font-size:7px}}
+@media (max-width:520px){main{padding:2px}header{display:none}.hud{grid-template-columns:repeat(3,minmax(0,1fr))}.stat{padding:4px 5px}.stat small{font-size:8px;letter-spacing:1px}.stat b{font-size:11px}.touch-actions{left:4px;bottom:2px;grid-template-columns:repeat(3,36px);column-gap:14px}.touch-action{width:36px;height:29px;font-size:7px}}
 .instructions{text-align:left;max-height:48vh;overflow:auto;margin:10px 0;padding:10px 14px;background:#172e47;border:1px solid #536e84}.instructions h3{color:#ffd66b;font-size:clamp(12px,1.15vw,16px);margin:12px 0 3px}.instructions h3:first-child{margin-top:0}.instructions p{margin:3px 0 8px;font-size:clamp(10px,1vw,13px);line-height:1.5}.instructions b{color:#fff0b4}
 .settings{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left;margin:12px 0}.settings label{font-size:11px;color:#d5e0e9;background:#172e47;padding:8px}.settings select{display:block;width:100%;margin-top:5px;padding:6px;color:#132338;background:#fff}
 .hidden{display:none!important}.toolbar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px}.toolbar button{font-size:11px;padding:8px 12px}.hint{font-size:10px;color:#91a9bd;margin-top:8px}
@@ -51,6 +54,13 @@ button,select{font:inherit}button{background:#ffd66b;color:#15243a;border:0;padd
 <div class="touch-actions" id="touchActions">
     <button class="touch-action shoot" id="touchShoot">FIRE</button>
     <button class="touch-action drop" id="touchDrop">DROP</button><button class="touch-action pause" id="touchPause">PAUSE</button>
+    <div id="testPanel" class="test-panel hidden">
+      <div class="test-title">TEST MODE</div>
+      <button id="testWeaponDown">WEAPON −</button><button id="testWeaponUp">WEAPON +</button>
+      <button id="testInvuln">INVULNERABLE: OFF</button>
+      <button id="testEagle">SPAWN EAGLE</button>
+      <button id="testBoss">JUMP TO BOSS</button>
+    </div>
   </div>
 </div>
 <div class="overlay" id="overlay"><div class="dialog">
@@ -82,7 +92,7 @@ button,select{font:inherit}button{background:#ffd66b;color:#15243a;border:0;padd
 const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
 const W=1920,H=1080,STEP=1/120;
 const C={baseSpeed:125,maxSpeed:1499,worldAccel:6.5,playerAccel:780,friction:2.15,maxPlayer:490,gravity:850,packageRefill:.55,packageMax:50,damagePerSecond:32,damageRecovery:0,invulnerable:.48,birdStart:3,birdMax:24};
-const S={mode:'menu',level:1,boss:null,bossSpawned:false,levelTimer:0,shield:null,time:0,worldSpeed:C.baseSpeed,scroll:0,score:0,lives:3,health:100,weapon:0,packages:50,refill:0,ammo:999,ammoMax:999,ammoRefill:0,shots:[],parcels:[],buildings:[],birds:[],drops:[],particles:[],texts:[],snow:[],player:{x:330,y:310,vx:0,vy:0,invuln:0},stats:{hits:0,misses:0,birds:0,pickups:0,shots:0,damageEvents:0},held:{},touchTarget:null,aimX:1,aimY:0,autoFire:false,fireCooldown:0,spawnBird:0,spawnDrop:0,acc:0,last:0,record:0,highestWeapon:0,medal:[]};
+const S={mode:'menu',testInvulnerable:false,testSequence:[],level:1,boss:null,bossSpawned:false,levelTimer:0,shield:null,time:0,worldSpeed:C.baseSpeed,scroll:0,score:0,lives:3,health:100,weapon:0,packages:50,refill:0,ammo:999,ammoMax:999,ammoRefill:0,shots:[],parcels:[],buildings:[],birds:[],drops:[],particles:[],texts:[],snow:[],player:{x:330,y:310,vx:0,vy:0,invuln:0},stats:{hits:0,misses:0,birds:0,pickups:0,shots:0,damageEvents:0},held:{},touchTarget:null,aimX:1,aimY:0,autoFire:false,fireCooldown:0,spawnBird:0,spawnDrop:0,acc:0,last:0,record:0,highestWeapon:0,medal:[]};
 const weapons=[
 {name:'SNOWBALL I',rate:.72,kind:'drop',speed:260,range:125},
 {name:'SNOWBALL II',rate:.46,kind:'arc',speed:520,range:550},
@@ -211,7 +221,7 @@ function showPause(){
  $('menuTitle').textContent='PAUSED';
  $('menuText').textContent='THE GAME IS PAUSED';
  $('primary').textContent='CONTINUE';
- $('menuRestart').classList.add('hidden');
+ $('menuRestart').classList.remove('hidden');
  $('record').textContent='SCORE: '+S.score.toLocaleString('en-US');
  $('overlay').classList.remove('hidden');
  S.mode='paused';
@@ -220,7 +230,7 @@ function start(){
  try{const ac=audioReady();ac?.resume?.();}catch(e){}
  S.autoFire=false;$('touchShoot').classList.remove('active');$('touchShoot').textContent='FIRE';
  if(matchMedia('(pointer:coarse)').matches&&!document.fullscreenElement){try{$('app').requestFullscreen?.().catch(()=>{})}catch(e){}}
- reset();S.mode='countdown';S.countdownTimer=1.65;S.countdownStep=0;$('overlay').classList.add('hidden');S.last=performance.now();stopMusic();tone(660,.09,'triangle',.025,true,880);applySize()
+ $('testPanel').classList.add('hidden');reset();S.mode='countdown';S.countdownTimer=1.65;S.countdownStep=0;$('overlay').classList.add('hidden');S.last=performance.now();stopMusic();tone(660,.09,'triangle',.025,true,880);applySize()
 }
 function pause(){
  if(S.mode==='playing'){showPause()}
@@ -258,7 +268,7 @@ function fire(){
 }
 function dropParcel(){if(S.mode!=='playing'||S.packages<=0)return;S.packages--;S.refill=0;let p=S.player;let groundVelocity=p.vx+S.worldSpeed;let vx=Math.max(0,groundVelocity)*.48-S.worldSpeed;S.parcels.push({x:p.x+102,y:p.y+45,vx,vy:20,life:5,done:false});sfx('drop')}
 function damage(amount,source){
- let p=S.player;if(p.invuln>0||S.mode!=='playing')return;
+ let p=S.player;if(S.testInvulnerable||p.invuln>0||S.mode!=='playing')return;
  if(S.shield&&S.shield.time>0){S.shield.time=Math.max(0,S.shield.time-.65);particleBurst(p.x+50,p.y+28,S.shield.color,14,170,'ring');addText(p.x+55,p.y-8,'SHIELD BLOCK! ',S.shield.color,18);return}
  S.health=Math.max(0,S.health-amount);S.stats.damageEvents++;p.invuln=C.invulnerable;
  particleBurst(p.x+48,p.y+28,'#ff6a45',28,260,'star');particleBurst(p.x+48,p.y+28,'#fff0a0',12,170,'glow');sfx('hit');
@@ -424,10 +434,10 @@ function drawSplash(){
  ctx.textAlign='center';ctx.textBaseline='middle';
  ctx.font='bold 112px monospace';ctx.lineWidth=18;ctx.strokeStyle='#78283a';ctx.strokeText("SANTA'S CHRISTMAS DELIVERY",W/2,H/2-145);
  ctx.fillStyle='#ffe18a';ctx.fillText("SANTA'S CHRISTMAS DELIVERY",W/2,H/2-145);
- ctx.font='bold 48px monospace';ctx.fillStyle='#fff';ctx.shadowColor='#172b46';ctx.shadowBlur=12;ctx.fillText('PRESS START GAME TO PLAY',W/2,H/2+5);
- ctx.font='bold 34px monospace';ctx.fillStyle='#bdefff';ctx.fillText('ESC FOR INSTRUCTIONS',W/2,H/2+90);
- ctx.font='bold 30px monospace';ctx.fillStyle='#ffe18a';ctx.shadowColor='#000';ctx.shadowBlur=9;ctx.fillText('VERSION 1.23',W/2,H/2+145);
- ctx.font='bold 22px monospace';ctx.fillStyle='#d5e6f0';ctx.fillText('HIGH SCORE  '+S.record.toLocaleString('en-US'),W/2,H/2+190);
+ ctx.font='bold 30px monospace';ctx.fillStyle='#ffe18a';ctx.shadowColor='#000';ctx.shadowBlur=9;ctx.fillText('VERSION 1.24',W/2,H/2-65);
+ ctx.font='bold 48px monospace';ctx.fillStyle='#fff';ctx.shadowColor='#172b46';ctx.shadowBlur=12;ctx.fillText('PRESS START GAME TO PLAY',W/2,H/2+30);
+ ctx.font='bold 34px monospace';ctx.fillStyle='#bdefff';ctx.shadowBlur=0;ctx.fillText('ESC FOR INSTRUCTIONS',W/2,H/2+105);
+ ctx.font='bold 22px monospace';ctx.fillStyle='#d5e6f0';ctx.fillText('HIGH SCORE  '+S.record.toLocaleString('en-US'),W/2,H/2+160);
  ctx.restore();
 }
 
@@ -689,19 +699,41 @@ function clearTouch(e){
 }
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>stage.addEventListener(t,clearTouch));
 
+const testSequence=[];
+function registerTestPress(name){
+ const target=['fire','drop','pause','drop','fire'];
+ testSequence.push(name);if(testSequence.length>target.length)testSequence.shift();
+ if(testSequence.length===target.length&&testSequence.every((v,i)=>v===target[i])){
+   $('testPanel').classList.toggle('hidden');testSequence.length=0;
+   addText(W/2,170,$('testPanel').classList.contains('hidden')?'TEST MODE OFF':'TEST MODE ON','#ffe18a',34);
+ }
+}
+function testSpawnEagle(){
+ if(S.mode==='menu'||S.mode==='over')start();
+ const x=S.player.x+600;
+ S.birds.push({x,y:Math.max(140,Math.min(H-180,S.player.y-40)),vx:-420,vy:0,type:3,phase:0,hp:3,maxHp:3,alive:true,fromBehind:false,eagle:true});
+}
+$('testWeaponDown').onclick=()=>{S.weapon=Math.max(0,S.weapon-1);S.ammo=S.ammoMax;addText(S.player.x,S.player.y-40,weapons[S.weapon].name,'#ffe18a',20)};
+$('testWeaponUp').onclick=()=>{S.weapon=Math.min(weapons.length-1,S.weapon+1);S.ammo=S.ammoMax;addText(S.player.x,S.player.y-40,weapons[S.weapon].name,'#ffe18a',20)};
+$('testInvuln').onclick=()=>{S.testInvulnerable=!S.testInvulnerable;$('testInvuln').textContent='INVULNERABLE: '+(S.testInvulnerable?'ON':'OFF')};
+$('testEagle').onclick=testSpawnEagle;
+$('testBoss').onclick=()=>{
+ if(S.mode==='menu'||S.mode==='over')start();
+ S.mode='playing';S.boss=null;S.bossSpawned=true;S.time=(C.baseSpeed*10-C.baseSpeed)/C.worldAccel;S.worldSpeed=C.baseSpeed*10;spawnBoss();$('overlay').classList.add('hidden');S.last=performance.now();
+};
 $('touchShoot').addEventListener('pointerdown',e=>{
- e.preventDefault();e.stopPropagation();
+ e.preventDefault();e.stopPropagation();registerTestPress('fire');
  if(S.mode==='menu'||S.mode==='over'){start();return}
  if(S.mode!=='playing')return;
  S.autoFire=!S.autoFire;
  $('touchShoot').classList.toggle('active',S.autoFire);
  $('touchShoot').textContent=S.autoFire?'FIRE ON':'FIRE OFF';
 });
-$('touchDrop').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();$('touchDrop').classList.add('active');
+$('touchDrop').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();registerTestPress('drop');$('touchDrop').classList.add('active');
  if(S.mode==='menu'||S.mode==='over'){start();return}
  if(S.mode==='playing')dropParcel()});
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>$('touchDrop').addEventListener(t,()=> $('touchDrop').classList.remove('active')));
-$('touchPause').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();pause();});
+$('touchPause').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();registerTestPress('pause');pause();});
 document.addEventListener('contextmenu',e=>{if(e.target.closest('#app'))e.preventDefault()});
 document.addEventListener('selectstart',e=>{if(e.target.closest('#app'))e.preventDefault()});
 document.addEventListener('dragstart',e=>{if(e.target.closest('#app'))e.preventDefault()});
