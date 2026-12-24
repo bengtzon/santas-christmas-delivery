@@ -61,7 +61,7 @@ button,select{font:inherit}button{background:#ffd66b;color:#15243a;border:0;padd
 .paused-overlay .dialog{padding-top:12px}
 </style></head>
 <body><main id="app">
-<header><div><h1>SANTA'S CHRISTMAS DELIVERY</h1><div class="sub">8-BIT ARCADE · ENDLESS WINTER WORLD</div></div><div class="sub">VERSION 1.29 – WEAPON BALANCE & AUDIO FIX</div></header>
+<header><div><h1>SANTA'S CHRISTMAS DELIVERY</h1><div class="sub">8-BIT ARCADE · ENDLESS WINTER WORLD</div></div><div class="sub">VERSION 1.30 – FLAME RANGE & CONTROLS</div></header>
 <div class="stage"><canvas id="game" width="1920" height="1080" aria-label="Game screen"></canvas>
 <div id="touchControls" class="touch-controls" aria-label="Touch game controls">
 <div class="touch-actions" id="touchActions">
@@ -83,7 +83,7 @@ button,select{font:inherit}button{background:#ffd66b;color:#15243a;border:0;padd
 <h3>HOW TO PLAY</h3>
 <p><b>MISSION:</b> Drop presents down chimneys. +100 points for a hit. -10 for a miss. No pressure. Well… a little.</p>
 <h3>CONTROLS</h3>
-<p><b>Touch:</b> Drag to steer. <b>S:</b> Drop present. <b>A:</b> Fire. Hold <b>Left</b> while firing to shoot backwards. <b>ESC:</b> Pause / instructions. Use FIRE, SHIELD, DROP and ESC on touchscreens.</p>
+<p><b>Computer:</b> Arrow keys move. <b>A:</b> FIRE. <b>S:</b> SHIELD. <b>D:</b> DROP. <b>ESC:</b> Pause / instructions. Hold <b>Left</b> while firing to shoot backwards. <b>Touch:</b> Drag to steer and use FIRE, SHIELD, DROP and ESC.</p>
 <h3>STAY ALIVE</h3>
 <p>You get 3 lives. Roofs, chimneys and birds damage your Hull. At 0% Hull, you lose a life but keep your current weapon. No refunds!</p>
 <h3>POWER UP</h3>
@@ -113,7 +113,7 @@ const weapons=[
 {name:'ICE BULLET 1',rate:.3,kind:'straight',speed:1050,range:1050},
 {name:'ICE BULLET 2',rate:.2,kind:'straight',speed:2300,range:3450},
 {name:'ICE BULLET 3',rate:.27,kind:'double',speed:2050,range:3400},
-{name:'FLAME THROWER',rate:.105,kind:'flame',speed:650,range:390},
+{name:'FLAME THROWER',rate:.105,kind:'flame',speed:650,range:780},
 {name:'STAR LANCE',rate:.19,kind:'lance',speed:3000,range:4100},
 {name:'NORTH POLE CANNON',rate:.22,kind:'cannon',speed:3000,range:4500},
 {name:'FROST BURST',rate:.26,kind:'burst',speed:1650,range:1950}
@@ -233,7 +233,7 @@ function showInstructions(){
  S.instructionReturn=S.mode;S.instructionOpen=true;$('instructionsPanel').classList.remove('hidden');
  if(S.mode==='playing')S.mode='paused';
  $('menuTitle').textContent='INSTRUCTIONS';
- $('menuText').textContent='ARROW KEYS  MOVE THE SLEIGH  ·  S  DROP A PRESENT  ·  A  FIRE  ·  ESC  RETURN';
+ $('menuText').textContent='ARROWS: MOVE  ·  A: FIRE  ·  S: SHIELD  ·  D: DROP  ·  ESC: RETURN';
  $('primary').textContent='RESUME';
  $('menuRestart').classList.remove('hidden');
  $('statsPanel').classList.add('hidden');
@@ -337,11 +337,11 @@ function spawnBird(){
 }
 function spawnDrop(){
  let roll=Math.random(),kind,weapon=S.weapon+1;
- const ammoChance=S.ammo<500?.62:.36;
+ const ammoChance=S.ammo<500?.32:.22;
  if(roll<ammoChance)kind='ammo';
- else if(roll<.68)kind='weapon';
- else if(roll<.76)kind='life';
- else if(roll<.84)kind='repair';
+ else if(roll<ammoChance+.45)kind='weapon';
+ else if(roll<ammoChance+.53)kind='life';
+ else if(roll<ammoChance+.61)kind='repair';
  else kind='shield';
  const shieldType=['ICE','AURORA','POLAR'][Math.floor(rand(0,3))];
  S.drops.push({x:rand(700,W-100),y:-60,vy:rand(90,130),kind,weapon:kind==='weapon'?Math.min(weapons.length-1,weapon):0,shieldType,phase:rand(0,6),alive:true});
@@ -421,7 +421,7 @@ function update(dt){
  S.health=Math.min(100,S.health+C.damageRecovery*dt);
  for(let b of S.buildings)b.x-=S.worldSpeed*dt;while(S.buildings.length&&S.buildings[0].x+S.buildings[0].w<-50)S.buildings.shift();let right=S.buildings.length?S.buildings.at(-1).x+S.buildings.at(-1).w:0;while(right<W+700){let x=right+rand(25,75);spawnBuilding(x);right=x+S.buildings.at(-1).w}
  S.spawnBird-=dt;if(S.spawnBird<=0){spawnBird();S.spawnBird=Math.max(.65,rand(2.4,4.2)-S.time*.018)}
- S.spawnDrop-=dt;if(S.spawnDrop<=0&&!S.boss){spawnDrop();S.spawnDrop=S.ammo<500?rand(2.8,4.6):rand(4.5,7.5)}
+ S.spawnDrop-=dt;if(S.spawnDrop<=0&&!S.boss){spawnDrop();S.spawnDrop=S.ammo<500?rand(2.8,4.2):rand(3.5,5.8)}
  for(let b of S.birds){
    b.phase+=dt*3;
    if(b.eagle){
@@ -442,7 +442,7 @@ function update(dt){
  if(!resolved&&(q.y>H+30||q.life<=0)){S.score=Math.max(0,S.score-10);S.stats.misses++;missEffect(q.x,q.y);q.done=true}}
  S.parcels=S.parcels.filter(q=>!q.done);
  for(let s of S.shots){
-   s.age+=dt;if(s.kind==='fire'&&s.age>.46)s.dead=true;s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy+=s.gravity*dt;
+   s.age+=dt;if(s.kind==='fire'&&s.age>.92)s.dead=true;s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy+=s.gravity*dt;
    // Small air drag makes falling shots curve naturally without abruptly stopping.
    s.vx*=Math.exp(-.018*dt);
    for(const enemyShot of S.bossShots||[]){
@@ -734,8 +734,8 @@ function keyDown(e){
  }
  if(S.mode==='menu'||S.mode==='over'){if(k==='Escape')return;start();return}
  if(S.mode!=='playing')return;
- if(low==='s'&&!S.held.s)dropParcel();
- if(low==='e')activateShield();
+ if(low==='s')activateShield();
+ if(low==='d'&&!S.held.d)dropParcel();
  if(low==='a')S.held.a=true;
  S.held[k]=true;
 }
