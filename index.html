@@ -61,7 +61,7 @@ button,select{font:inherit}button{background:#ffd66b;color:#15243a;border:0;padd
 .paused-overlay .dialog{padding-top:12px}
 </style></head>
 <body><main id="app">
-<header><div><h1>SANTA'S CHRISTMAS DELIVERY</h1><div class="sub">8-BIT ARCADE · ENDLESS WINTER WORLD</div></div><div class="sub">VERSION 1.30 – FLAME RANGE & CONTROLS</div></header>
+<header><div><h1>SANTA'S CHRISTMAS DELIVERY</h1><div class="sub">8-BIT ARCADE · ENDLESS WINTER WORLD</div></div><div class="sub">VERSION 1.31 – AUDIO RESTORE</div></header>
 <div class="stage"><canvas id="game" width="1920" height="1080" aria-label="Game screen"></canvas>
 <div id="touchControls" class="touch-controls" aria-label="Touch game controls">
 <div class="touch-actions" id="touchActions">
@@ -139,7 +139,7 @@ function applySize(){
 window.addEventListener('resize',()=>{if($('screenSize').value==='fit')applySize()});
 $('screenSize').addEventListener('change',applySize);
 $('soundSetting').onchange=()=>{try{localStorage.setItem('santaSound',$('soundSetting').value)}catch(e){}};
-$('musicSetting').onchange=()=>{try{localStorage.setItem('santaMusic',$('musicSetting').value)}catch(e){}};
+$('musicSetting').onchange=()=>{try{localStorage.setItem('santaMusic',$('musicSetting').value)}catch(e){};if($('musicSetting').value==='off')stopMusic();else if(S.mode==='playing')music()};
 let audio=null,musicTimer=null,musicStep=0;
 function audioReady(){
  try{
@@ -158,12 +158,19 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){unlockAud
 
 function tone(freq=440,dur=.08,type='square',vol=.035,force=false,endFreq=null,delay=0){
  if($('soundSetting').value==='off'&&!force)return;
- let ac=audioReady();if(!ac)return;
- try{let o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;
- o.type=type;o.frequency.setValueAtTime(Math.max(30,freq),t);
- if(endFreq)o.frequency.exponentialRampToValueAtTime(Math.max(30,endFreq),t+dur);
- g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
- o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.025)}catch(e){}
+ const ac=audioReady();if(!ac)return;
+ const play=()=>{
+  try{
+   if(ac.state!=='running')return;
+   const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;
+   o.type=type;o.frequency.setValueAtTime(Math.max(30,freq),t);
+   if(endFreq)o.frequency.exponentialRampToValueAtTime(Math.max(30,endFreq),t+dur);
+   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+   o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.025);
+  }catch(e){}
+ };
+ if(ac.state==='running')play();
+ else ac.resume().then(play).catch(()=>{});
 }
 function sfx(kind){
  if($('soundSetting').value==='off')return;
@@ -180,16 +187,21 @@ function sfx(kind){
 }
 function music(){
  if($('musicSetting').value!=='on'||S.mode!=='playing'||musicTimer)return;
- let melody=[392,494,587,659,587,494,440,523,659,784,659,587,523,494,440,392];
- let bass=[98,98,123,123,110,110,82,82];
- musicTimer=setInterval(()=>{
-   if(S.mode!=='playing')return;
-   let n=musicStep%melody.length;
+ const ac=audioReady();if(!ac)return;
+ const begin=()=>{
+  if(musicTimer||$('musicSetting').value!=='on'||S.mode!=='playing')return;
+  const melody=[392,494,587,659,587,494,440,523,659,784,659,587,523,494,440,392];
+  const bass=[98,98,123,123,110,110,82,82];
+  musicTimer=setInterval(()=>{
+   if(S.mode!=='playing'||$('musicSetting').value!=='on')return;
+   const n=musicStep%melody.length;
    tone(melody[n],.19,'triangle',.014,true,melody[n]*1.008);
    if(musicStep%2===0)tone(bass[(musicStep/2)%bass.length],.28,'sine',.018,true,bass[(musicStep/2)%bass.length]*.98);
    if(musicStep%4===0)tone(melody[n]*2,.11,'sine',.006,true,melody[n]*2.03,.035);
    musicStep++;
- },190)
+  },190);
+ };
+ if(ac.state==='running')begin();else ac.resume().then(begin).catch(()=>{});
 }
 function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}}
 function addText(x,y,text,color='#ffe18a',size=28){S.texts.push({x,y,text,color,size,life:1.1,max:1.1})}
@@ -506,7 +518,7 @@ function drawSplash(){
  ctx.textAlign='center';ctx.textBaseline='middle';
  ctx.font='bold 112px monospace';ctx.lineWidth=18;ctx.strokeStyle='#78283a';ctx.strokeText("SANTA'S CHRISTMAS DELIVERY",W/2,H/2-145);
  ctx.fillStyle='#ffe18a';ctx.fillText("SANTA'S CHRISTMAS DELIVERY",W/2,H/2-145);
- ctx.font='bold 30px monospace';ctx.fillStyle='#ffe18a';ctx.shadowColor='#000';ctx.shadowBlur=9;ctx.fillText('VERSION 1.29',W/2,H/2-65);
+ ctx.font='bold 30px monospace';ctx.fillStyle='#ffe18a';ctx.shadowColor='#000';ctx.shadowBlur=9;ctx.fillText('VERSION 1.31',W/2,H/2-65);
  ctx.font='bold 48px monospace';ctx.fillStyle='#fff';ctx.shadowColor='#172b46';ctx.shadowBlur=12;ctx.fillText('PRESS FIRE TO PLAY',W/2,H/2+30);
  ctx.font='bold 34px monospace';ctx.fillStyle='#bdefff';ctx.shadowBlur=0;ctx.fillText('ESC FOR INSTRUCTIONS',W/2,H/2+105);
  ctx.font='bold 22px monospace';ctx.fillStyle='#d5e6f0';ctx.fillText('HIGH SCORE  '+S.record.toLocaleString('en-US'),W/2,H/2+160);
