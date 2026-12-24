@@ -18,6 +18,13 @@ h1{font-size:clamp(16px,2vw,25px);margin:0;color:#ffd66b;letter-spacing:2px;text
 canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pixelated;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .overlay{position:absolute;z-index:6;inset:0;background:#071321a8;display:flex;align-items:center;justify-content:center;padding:12px}
 .dialog{width:min(680px,96%);max-height:95%;overflow:auto;background:#10243a;border:3px solid #7891a7;padding:clamp(14px,2vw,28px);box-shadow:8px 8px 0 #020914;text-align:center}
+.paused-overlay{background:rgba(3,10,20,.34);align-items:flex-start;justify-content:flex-end;padding:clamp(8px,2vw,24px)}
+.paused-overlay .dialog{width:min(310px,78vw);max-height:80%;padding:12px 15px;background:rgba(13,31,49,.92);border:1px solid #6d8499;box-shadow:3px 3px 0 rgba(0,0,0,.35)}
+.paused-overlay .dialog h2{font-size:22px;margin-bottom:3px}
+.paused-overlay .dialog p{margin:4px 0;font-size:11px}
+.paused-overlay .dialog button{padding:8px 13px;margin:3px;font-size:12px}.paused-overlay #fullscreenButton,.paused-overlay #menuRestart{display:none}
+.test-toggle{position:absolute;left:clamp(5px,1vw,14px);bottom:clamp(48px,7vw,62px);z-index:9;pointer-events:auto;background:#ffe18a;color:#14243a;border:2px solid #fff;font:bold 12px monospace;padding:7px 12px;border-radius:6px}
+.test-toggle.hidden{display:none}
 .dialog h2{color:#ffd66b;font-size:clamp(20px,3vw,34px);margin:0 0 12px}.dialog p{font-size:clamp(11px,1.1vw,14px);line-height:1.55;color:#d4e0ea}
 button,select{font:inherit}button{background:#ffd66b;color:#15243a;border:0;padding:11px 17px;margin:5px;font-weight:bold;cursor:pointer}button.secondary{background:#b6d2e5}button:hover{filter:brightness(1.12)}
 
@@ -54,6 +61,7 @@ button,select{font:inherit}button{background:#ffd66b;color:#15243a;border:0;padd
 <div class="touch-actions" id="touchActions">
     <button class="touch-action shoot" id="touchShoot">FIRE</button>
     <button class="touch-action drop" id="touchDrop">DROP</button><button class="touch-action pause" id="touchPause">PAUSE</button>
+    <button id="testToggle" class="test-toggle hidden">TEST</button>
     <div id="testPanel" class="test-panel hidden">
       <div class="test-title">TEST MODE</div>
       <button id="testWeaponDown">WEAPON −</button><button id="testWeaponUp">WEAPON +</button>
@@ -81,7 +89,7 @@ button,select{font:inherit}button{background:#ffd66b;color:#15243a;border:0;padd
 <label>Screen size<select id="screenSize"><option value="fit">Fit screen (recommended)</option><option value="100">100% of game resolution</option><option value="85">85%</option><option value="70">70%</option></select></label>
 <label>Sound effects<select id="soundSetting"><option value="on">On</option><option value="off">Off</option></select></label>
 <label>Background music<select id="musicSetting"><option value="on">On</option><option value="off">Off</option></select></label>
-
+<button class="secondary hidden" id="settingsRestart">RESTART GAME</button>
 </div>
 <div id="statsPanel" class="hidden"></div>
 <button id="primary">START GAME</button><button class="secondary hidden" id="menuRestart">RESTART</button><button class="secondary" id="settingsButton">SETTINGS</button><button class="secondary" id="fullscreenButton">FULL SCREEN</button>
@@ -98,11 +106,11 @@ const weapons=[
 {name:'SNOWBALL II',rate:.46,kind:'arc',speed:520,range:550},
 {name:'ICE BULLET 1',rate:.3,kind:'straight',speed:1050,range:1050},
 {name:'ICE BULLET 2',rate:.2,kind:'straight',speed:2300,range:3450},
-{name:'ICE BULLET 3',rate:.3,kind:'double',speed:1900,range:3200},
- {name:'FLAME THROWER',rate:.075,kind:'flame',speed:720,range:345},
-{name:'FROST BURST',rate:.24,kind:'burst',speed:1550,range:1750},
-{name:'STAR LANCE',rate:.14,kind:'lance',speed:2850,range:3900},
-{name:'NORTH POLE CANNON',rate:.42,kind:'cannon',speed:1950,range:4200}
+{name:'ICE BULLET 3',rate:.27,kind:'double',speed:2050,range:3400},
+{name:'STAR LANCE',rate:.19,kind:'lance',speed:3000,range:4100},
+{name:'FLAME THROWER',rate:.105,kind:'flame',speed:820,range:520},
+{name:'FROST BURST',rate:.26,kind:'burst',speed:1650,range:1950},
+{name:'NORTH POLE CANNON',rate:.38,kind:'cannon',speed:2150,range:4500}
 ];
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
@@ -147,6 +155,7 @@ function sfx(kind){
  else if(kind==='hit'){tone(150,.3,'sawtooth',.07,false,42);tone(75,.36,'square',.025,false,38,.025);tone(520,.12,'triangle',.02,false,160,.06)}
  else if(kind==='pickup'){[660,880,1320].forEach((n,i)=>tone(n,.2,'triangle',.025,false,n*1.12,i*.07))}
  else if(kind==='bird'){tone(760,.08,'square',.022,false,320);tone(240,.12,'triangle',.02,false,90,.06)}
+ else if(kind==='eagle'){tone(1180,.19,'sawtooth',.025,false,760);tone(920,.25,'sawtooth',.022,false,510,.11);tone(680,.18,'triangle',.018,false,420,.27)}
  else if(kind==='life'){[440,660,880,1320].forEach((n,i)=>tone(n,.32,'triangle',.03,false,n*1.08,i*.09))}
 }
 function music(){
@@ -217,11 +226,15 @@ function showPause(){
  S.instructionOpen=false;
  $('instructionsPanel').classList.add('hidden');
  $('settingsPanel').classList.add('hidden');
+ $('settingsRestart').classList.add('hidden');
  $('statsPanel').classList.add('hidden');
  $('menuTitle').textContent='PAUSED';
  $('menuText').textContent='THE GAME IS PAUSED';
  $('primary').textContent='CONTINUE';
- $('menuRestart').classList.remove('hidden');
+ $('menuRestart').classList.add('hidden');
+ $('settingsPanel').classList.add('hidden');
+ $('settingsRestart').classList.remove('hidden');
+ $('overlay').classList.add('paused-overlay');
  $('record').textContent='SCORE: '+S.score.toLocaleString('en-US');
  $('overlay').classList.remove('hidden');
  S.mode='paused';
@@ -230,12 +243,12 @@ function start(){
  try{const ac=audioReady();ac?.resume?.();}catch(e){}
  S.autoFire=false;$('touchShoot').classList.remove('active');$('touchShoot').textContent='FIRE';
  if(matchMedia('(pointer:coarse)').matches&&!document.fullscreenElement){try{$('app').requestFullscreen?.().catch(()=>{})}catch(e){}}
- $('testPanel').classList.add('hidden');reset();S.mode='countdown';S.countdownTimer=1.65;S.countdownStep=0;$('overlay').classList.add('hidden');S.last=performance.now();stopMusic();tone(660,.09,'triangle',.025,true,880);applySize()
+ $('testPanel').classList.add('hidden');$('testToggle').classList.add('hidden');S.testInvulnerable=false;$('testInvuln').textContent='INVULNERABLE: OFF';reset();S.mode='countdown';S.countdownTimer=1.65;S.countdownStep=0;$('overlay').classList.add('hidden');S.last=performance.now();stopMusic();tone(660,.09,'triangle',.025,true,880);applySize()
 }
 function pause(){
  if(S.mode==='playing'){showPause()}
  else if(S.mode==='paused'){
-   $('overlay').classList.add('hidden');$('settingsPanel').classList.add('hidden');
+   $('overlay').classList.add('hidden');$('overlay').classList.remove('paused-overlay');$('settingsPanel').classList.add('hidden');$('settingsRestart').classList.add('hidden');
    S.mode='playing';S.last=performance.now();music()
  }else if(S.mode==='menu'||S.mode==='over'){showInstructions()}
 }
@@ -260,10 +273,10 @@ function fire(){
  if(w.kind==='arc')add(muzzleX,muzzleY,dir*680,-365,650,'arc');
  if(w.kind==='straight')add(muzzleX,muzzleY,dir*w.speed,-(w.speed>1800?145:215),w.speed>1800?380:520,'ice');
  if(w.kind==='double'){add(muzzleX,muzzleY-12,dir*w.speed,-245,500,'ice');add(muzzleX,muzzleY+12,dir*w.speed,-135,500,'ice')}
- if(w.kind==='flame'){for(let i=0;i<3;i++)add(muzzleX,muzzleY+rand(8,40),dir*rand(680,880),rand(-210,-60),920,'fire',1)}
+ if(w.kind==='flame'){for(let i=0;i<3;i++)add(muzzleX,muzzleY+rand(8,40),dir*rand(760,980),rand(-210,-60),920,'fire',1.5)}
  if(w.kind==='burst'){for(let i=-2;i<=2;i++)add(muzzleX,muzzleY+i*13,dir*rand(1250,1600),i*115-120,360,'frost',2)}
- if(w.kind==='lance'){add(muzzleX,muzzleY,dir*3000,-80,170,'lance',4)}
- if(w.kind==='cannon'){for(let i=0;i<3;i++)add(muzzleX,muzzleY+(i-1)*17,dir*2100,(i-1)*115-100,300,'cannon',5)}
+ if(w.kind==='lance'){add(muzzleX,muzzleY,dir*3200,-80,150,'lance',5)}
+ if(w.kind==='cannon'){for(let i=0;i<3;i++)add(muzzleX,muzzleY+(i-1)*17,dir*2250,(i-1)*115-100,280,'cannon',6)}
  if(w.kind==='flame')sfx('flame');else sfx('shoot');
 }
 function dropParcel(){if(S.mode!=='playing'||S.packages<=0)return;S.packages--;S.refill=0;let p=S.player;let groundVelocity=p.vx+S.worldSpeed;let vx=Math.max(0,groundVelocity)*.48-S.worldSpeed;S.parcels.push({x:p.x+102,y:p.y+45,vx,vy:20,life:5,done:false});sfx('drop')}
@@ -294,7 +307,7 @@ function spawnBird(){
  const eagle=Math.random()<.105;
  let type=eagle?3:Math.floor(rand(0,3)),y=rand(150,760),fromBehind=Math.random()<.38,x=fromBehind?-90:W+90;
  let vx=rand(eagle?300:210,(eagle?470:390)+S.time*1.1)*(fromBehind?1:-1);
- S.birds.push({x,y,vx,vy:rand(-55,55),type,phase:rand(0,6),hp:eagle?3:type===2?2:1,maxHp:eagle?3:type===2?2:1,alive:true,fromBehind,eagle});
+ S.birds.push({x,y,vx,vy:rand(-55,55),type,phase:rand(0,6),hp:eagle?3:type===2?2:1,maxHp:eagle?3:type===2?2:1,alive:true,fromBehind,eagle,screech:rand(2.5,5)});if(eagle)sfx('eagle');
 }
 function spawnDrop(){
  let roll=Math.random(),kind,weapon=S.weapon+1;
@@ -310,7 +323,9 @@ function spawnDrop(){
 function collect(d){d.alive=false;S.stats.pickups++;if(d.kind==='ammo'){S.ammo=Math.min(S.ammoMax,S.ammo+100);addText(d.x,d.y,'AMMO +100','#ffe26b',24);sfx('pickup')}else if(d.kind==='weapon'){S.weapon=Math.max(S.weapon,d.weapon);S.highestWeapon=Math.max(S.highestWeapon,S.weapon);S.ammo=S.ammoMax;addText(d.x,d.y,'NEW WEAPON!  AMMO FULL','#b7edff',28);sfx('pickup')}else if(d.kind==='life'){if(S.lives<3){S.lives++;addText(d.x,d.y,'EXTRA LIFE','#ff9aa4',28);sfx('life')}else{S.health=100;addText(d.x,d.y,'HULL RESTORED!','#8cf0ad',28);sfx('pickup')}}else if(d.kind==='shield'){const colors={ICE:'#8eeaff',AURORA:'#7dffb1',POLAR:'#e4c4ff'};S.shield={type:d.shieldType,time:13,color:colors[d.shieldType]};addText(d.x,d.y,d.shieldType+' SHIELD! '+ '13s',colors[d.shieldType],27);sfx('pickup')}else{S.health=100;addText(d.x,d.y,'REPAIRED!','#8cf0ad',28);sfx('pickup')}}
 function spawnBoss(){
  const hp=90+(S.level-1)*42;
- S.boss={x:1510,y:420,baseY:420,hp,maxHp:hp,fire:1.2,phase:0,level:S.level,flash:0};
+ const special=(S.level%3===0)?Math.floor(S.level/3)%3:0;
+ const variant=special===1?'HUNTER':special===2?'BOMBER':special===0&&S.level>=9?'STORM':'GRINCH';
+ S.boss={x:1510,y:420,baseY:420,hp,maxHp:hp,fire:1.2,phase:0,level:S.level,flash:0,variant};
  S.bossSpawned=true;S.birds=[];S.drops=[];
  addText(W/2,220,'THE GRINCH IS HERE!','#8cff75',48);sfx('hit');
 }
@@ -322,22 +337,36 @@ function bossDefeated(){
 }
 function updateBoss(dt){
  const b=S.boss;if(!b)return;
- b.phase+=dt;b.flash=Math.max(0,b.flash-dt);b.x=1510+Math.sin(b.phase*.55)*90;b.y=b.baseY+Math.sin(b.phase*1.35)*190;
+ b.phase+=dt;b.flash=Math.max(0,b.flash-dt);
+ b.x=1510+Math.sin(b.phase*.55)*90;b.y=b.baseY+Math.sin(b.phase*1.35)*190;
  b.fire-=dt;
  if(b.fire<=0){
-   const difficulty=Math.min(1.9,1+(S.level-1)*.12),p=S.player;
-   const patterns=S.level%3;
-   const angles=patterns===0?[0]:patterns===1?[-.22,0,.22]:[-.34,-.17,0,.17,.34];
-   for(const a of angles){const dx=p.x+55-b.x,dy=p.y+25-b.y,base=Math.atan2(dy,dx)+a,spd=420+S.level*32;
-     S.bossShots.push({x:b.x-45,y:b.y+25,vx:Math.cos(base)*spd,vy:Math.sin(base)*spd,life:5,kind:patterns===2?'grinchIce':'grinch'});
+   const p=S.player,lv=S.level;
+   const pattern=lv%3;
+   const angles=pattern===1?[0]:pattern===2?[-.22,0,.22]:[-.34,-.17,0,.17,.34];
+   const speed=420+lv*32;
+   for(const a of angles){
+     const dx=p.x+55-b.x,dy=p.y+25-b.y,base=Math.atan2(dy,dx)+a;
+     S.bossShots.push({x:b.x-45,y:b.y+25,vx:Math.cos(base)*speed,vy:Math.sin(base)*speed,life:5,kind:'grinch',homing:false});
    }
-   b.fire=Math.max(.48,1.55-(S.level-1)*.09);sfx('shoot');
+   if(b.variant==='HUNTER'){
+     for(let i=0;i<2;i++)S.bossShots.push({x:b.x-55,y:b.y+rand(-30,35),vx:-360,vy:rand(-60,60),life:5,kind:'grinchHoming',homing:true});
+   }else if(b.variant==='BOMBER'){
+     for(let i=0;i<3;i++)S.bossShots.push({x:b.x-45,y:b.y+rand(-35,35),vx:-rand(260,390),vy:rand(100,220),gravity:210,life:5,kind:'grinchBomb',homing:false});
+   }else if(b.variant==='STORM'){
+     for(let i=0;i<4;i++)S.bossShots.push({x:b.x-55,y:b.y+rand(-55,55),vx:-rand(520,700),vy:rand(-190,190),life:4,kind:'grinchStorm',homing:false});
+   }
+   b.fire=Math.max(.42,1.55-(lv-1)*.09);sfx('shoot');
  }
  for(const s of S.shots){
-   if(!s.dead&&Math.abs(s.x-b.x)<105&&Math.abs(s.y-b.y)<145){b.hp-=s.damage*(s.kind==='lance'||s.kind==='cannon'?1.5:1);s.dead=true;b.flash=.12;particleBurst(s.x,s.y,'#a8ff86',5,100,'spark');}
+   if(!s.dead&&Math.abs(s.x-b.x)<78&&Math.abs(s.y-b.y)<95){
+     b.hp-=s.damage*(s.kind==='lance'||s.kind==='cannon'?1.5:1);
+     s.dead=true;b.flash=.12;particleBurst(s.x,s.y,'#a8ff86',7,130,'spark');
+   }
  }
  if(b.hp<=0)bossDefeated();
 }
+
 function update(dt){
  S.time+=dt;S.worldSpeed=Math.min(C.maxSpeed,C.baseSpeed+S.time*C.worldAccel);S.scroll+=S.worldSpeed*dt;
  if(S.shield){S.shield.time-=dt;if(S.shield.time<=0)S.shield=null}
@@ -345,7 +374,9 @@ function update(dt){
  if(S.boss){updateBoss(dt);if(S.mode!=='playing')return}
  let p=S.player,h=S.held;
  S.bossShots=S.bossShots||[];
- for(const shot of S.bossShots){shot.x+=shot.vx*dt;shot.y+=shot.vy*dt;shot.life-=dt;if(shot.life<=0)shot.dead=true;
+ for(const shot of S.bossShots){
+   if(shot.homing){const dx=p.x+55-shot.x,dy=p.y+28-shot.y,dist=Math.max(1,Math.hypot(dx,dy)),spd=Math.hypot(shot.vx,shot.vy);shot.vx+=(dx/dist*spd-shot.vx)*Math.min(1,dt*1.8);shot.vy+=(dy/dist*spd-shot.vy)*Math.min(1,dt*1.8)}
+   shot.x+=shot.vx*dt;shot.y+=shot.vy*dt;if(shot.gravity)shot.vy+=shot.gravity*dt;shot.life-=dt;if(shot.life<=0||shot.x<-100||shot.y>H+100)shot.dead=true;
    if(Math.abs(shot.x-(p.x+55))<48&&Math.abs(shot.y-(p.y+28))<42){damage(48,'boss');shot.dead=true;particleBurst(shot.x,shot.y,'#8cff75',12,180,'spark')}
  }
  S.bossShots=S.bossShots.filter(s=>!s.dead);
@@ -365,7 +396,17 @@ function update(dt){
  for(let b of S.buildings)b.x-=S.worldSpeed*dt;while(S.buildings.length&&S.buildings[0].x+S.buildings[0].w<-50)S.buildings.shift();let right=S.buildings.length?S.buildings.at(-1).x+S.buildings.at(-1).w:0;while(right<W+700){let x=right+rand(25,75);spawnBuilding(x);right=x+S.buildings.at(-1).w}
  S.spawnBird-=dt;if(S.spawnBird<=0){spawnBird();S.spawnBird=Math.max(.65,rand(2.4,4.2)-S.time*.018)}
  S.spawnDrop-=dt;if(S.spawnDrop<=0&&!S.boss){spawnDrop();S.spawnDrop=S.ammo<500?rand(2.8,4.6):rand(4.5,7.5)}
- for(let b of S.birds){b.phase+=dt*3;b.x+=b.vx*dt;b.y+=(b.vy+Math.sin(b.phase)*45)*dt;if(b.x<-100||b.x>W+100)b.alive=false;if(Math.abs(p.x+60-b.x)<62&&Math.abs(p.y+28-b.y)<48){damage(48,'bird');b.alive=false;particleBurst(b.x,b.y,'#d7e5ed',18,240,'star');sfx('bird')}}
+ for(let b of S.birds){
+   b.phase+=dt*3;
+   if(b.eagle){
+     const dx=p.x+45-b.x,dy=p.y+25-b.y,dist=Math.max(1,Math.hypot(dx,dy)),speed=520+S.time*.15;
+     b.vx+=(dx/dist*speed-b.vx)*Math.min(1,dt*1.25);b.vy+=(dy/dist*speed-b.vy)*Math.min(1,dt*1.25);
+     b.screech-=dt;if(b.screech<=0){sfx('eagle');b.screech=rand(3.2,5.5)}
+   }else{b.vy+=(Math.sin(b.phase)*45-b.vy)*Math.min(1,dt*1.5)}
+   b.x+=b.vx*dt;b.y+=b.vy*dt;
+   if(b.x<-130||b.x>W+130||b.y<-100||b.y>H+100)b.alive=false;
+   if(Math.abs(p.x+60-b.x)<(b.eagle?70:62)&&Math.abs(p.y+28-b.y)<(b.eagle?58:48)){damage(48,'bird');b.alive=false;particleBurst(b.x,b.y,'#d7e5ed',18,240,'star');sfx('bird')}
+ }
  S.birds=S.birds.filter(b=>b.alive);
  for(let d of S.drops){d.phase+=dt*2;d.y+=d.vy*dt;d.x-=S.worldSpeed*.35*dt+Math.sin(d.phase)*22*dt;if(d.y>H+80)d.alive=false;if(Math.abs(p.x+55-d.x)<75&&Math.abs(p.y+25-d.y)<70)collect(d)}
  S.drops=S.drops.filter(d=>d.alive);
@@ -378,8 +419,13 @@ function update(dt){
    s.age+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy+=s.gravity*dt;
    // Small air drag makes falling shots curve naturally without abruptly stopping.
    s.vx*=Math.exp(-.018*dt);
+   for(const enemyShot of S.bossShots||[]){
+     if(!s.dead&&!enemyShot.dead&&Math.abs(s.x-enemyShot.x)<22&&Math.abs(s.y-enemyShot.y)<22){
+       s.dead=true;enemyShot.dead=true;particleBurst(s.x,s.y,'#b8f5ff',13,210,'spark');break;
+     }
+   }
    for(let bird of S.birds){
-     if(bird.alive&&Math.abs(s.x-bird.x)<34&&Math.abs(s.y-bird.y)<29){
+     if(!s.dead&&bird.alive&&Math.abs(s.x-bird.x)<34&&Math.abs(s.y-bird.y)<29){
        bird.hp-=s.damage;s.dead=true;
        particleBurst(bird.x,bird.y,'#dcebf2',22,260,'star');
        if(bird.hp<=0){bird.alive=false;S.score+=bird.eagle?5:1;S.stats.birds++;addText(bird.x,bird.y,bird.eagle?'+5 EAGLE':' +1','#ffe16b',22)}
@@ -423,7 +469,7 @@ function drawArcadeHud(){
  ctx.shadowBlur=0;ctx.fillStyle='#273b4d';ctx.fillRect(1660,55,230,10);
  ctx.fillStyle=S.health<30?'#ee514b':S.health<60?'#eec45d':'#63d98b';ctx.fillRect(1660,55,230*S.health/100,10);
  if(S.shield){ctx.textAlign='left';ctx.font='bold 20px monospace';ctx.fillStyle=S.shield.color;ctx.fillText(S.shield.type+' SHIELD '+Math.ceil(S.shield.time)+'s',28,88)}
- if(S.boss){ctx.textAlign='center';ctx.font='bold 26px monospace';ctx.fillStyle='#9cff76';ctx.fillText('THE GRINCH · LEVEL '+S.level,W/2,95);ctx.fillStyle='#253b2d';ctx.fillRect(W/2-300,132,600,22);ctx.fillStyle='#8cff75';ctx.fillRect(W/2-300,132,600*Math.max(0,S.boss.hp/S.boss.maxHp),22);ctx.strokeStyle='#e7ffd9';ctx.lineWidth=3;ctx.strokeRect(W/2-300,132,600,22)}
+ if(S.boss){ctx.textAlign='center';ctx.font='bold 26px monospace';ctx.fillStyle='#9cff76';ctx.fillText('THE GRINCH · LEVEL '+S.level+' · '+S.boss.variant,W/2,95);ctx.fillStyle='#253b2d';ctx.fillRect(W/2-300,132,600,22);ctx.fillStyle='#8cff75';ctx.fillRect(W/2-300,132,600*Math.max(0,S.boss.hp/S.boss.maxHp),22);ctx.strokeStyle='#e7ffd9';ctx.lineWidth=3;ctx.strokeRect(W/2-300,132,600,22)}
  ctx.restore();
 }
 function drawCountdown(){ctx.save();ctx.fillStyle='#06132188';ctx.fillRect(0,0,W,H);let label=S.countdownStep===0?'GET READY':String(4-S.countdownStep);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 170px monospace';ctx.lineWidth=12;ctx.strokeStyle='#7b2936';ctx.strokeText(label,W/2,H/2);ctx.fillStyle='#ffe27a';ctx.fillText(label,W/2,H/2);ctx.restore()}
@@ -434,7 +480,7 @@ function drawSplash(){
  ctx.textAlign='center';ctx.textBaseline='middle';
  ctx.font='bold 112px monospace';ctx.lineWidth=18;ctx.strokeStyle='#78283a';ctx.strokeText("SANTA'S CHRISTMAS DELIVERY",W/2,H/2-145);
  ctx.fillStyle='#ffe18a';ctx.fillText("SANTA'S CHRISTMAS DELIVERY",W/2,H/2-145);
- ctx.font='bold 30px monospace';ctx.fillStyle='#ffe18a';ctx.shadowColor='#000';ctx.shadowBlur=9;ctx.fillText('VERSION 1.24',W/2,H/2-65);
+ ctx.font='bold 30px monospace';ctx.fillStyle='#ffe18a';ctx.shadowColor='#000';ctx.shadowBlur=9;ctx.fillText('VERSION 1.25',W/2,H/2-65);
  ctx.font='bold 48px monospace';ctx.fillStyle='#fff';ctx.shadowColor='#172b46';ctx.shadowBlur=12;ctx.fillText('PRESS START GAME TO PLAY',W/2,H/2+30);
  ctx.font='bold 34px monospace';ctx.fillStyle='#bdefff';ctx.shadowBlur=0;ctx.fillText('ESC FOR INSTRUCTIONS',W/2,H/2+105);
  ctx.font='bold 22px monospace';ctx.fillStyle='#d5e6f0';ctx.fillText('HIGH SCORE  '+S.record.toLocaleString('en-US'),W/2,H/2+160);
@@ -611,7 +657,7 @@ function drawBoss(){
  ctx.restore();
 }
 function drawLevelUp(){ctx.save();ctx.fillStyle='#061321b8';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 120px monospace';ctx.lineWidth=14;ctx.strokeStyle='#78283a';ctx.strokeText('LEVEL '+S.level,W/2,H/2-35);ctx.fillStyle='#ffe18a';ctx.fillText('LEVEL '+S.level,W/2,H/2-35);ctx.font='bold 42px monospace';ctx.fillStyle='#fff';ctx.fillText('GET READY · '+Math.ceil(S.levelTimer),W/2,H/2+85);ctx.restore()}
-function draw(){drawSky();for(let b of S.buildings)drawBuilding(b);drawSanta();drawBoss();for(let shot of (S.bossShots||[])){ctx.fillStyle=shot.kind==='grinchIce'?'#9df4ff':'#8cff75';ctx.beginPath();ctx.arc(shot.x,shot.y,shot.kind==='grinchIce'?17:13,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#f4ffd8';ctx.lineWidth=4;ctx.stroke()}if(S.shield){ctx.save();ctx.strokeStyle=S.shield.color;ctx.globalAlpha=.5+.25*Math.sin(S.time*9);ctx.lineWidth=10;ctx.beginPath();ctx.ellipse(S.player.x+55,S.player.y+35,95,75,0,0,Math.PI*2);ctx.stroke();ctx.restore()}for(let b of S.birds)drawBird(b);for(let d of S.drops)drawDrop(d);for(let q of S.parcels){
+function draw(){drawSky();for(let b of S.buildings)drawBuilding(b);drawSanta();drawBoss();for(let shot of (S.bossShots||[])){ctx.fillStyle=shot.kind==='grinchIce'||shot.kind==='grinchHoming'?'#9df4ff':shot.kind==='grinchBomb'?'#ffb34e':shot.kind==='grinchStorm'?'#ff75c8':'#8cff75';ctx.beginPath();ctx.arc(shot.x,shot.y,shot.kind==='grinchBomb'?19:shot.kind==='grinchStorm'?15:13,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#f4ffd8';ctx.lineWidth=4;ctx.stroke()}if(S.shield){ctx.save();ctx.strokeStyle=S.shield.color;ctx.globalAlpha=.5+.25*Math.sin(S.time*9);ctx.lineWidth=10;ctx.beginPath();ctx.ellipse(S.player.x+55,S.player.y+35,95,75,0,0,Math.PI*2);ctx.stroke();ctx.restore()}for(let b of S.birds)drawBird(b);for(let d of S.drops)drawDrop(d);for(let q of S.parcels){
    ctx.save();
    // Vertical sparkle trail stays above the parcel so it reads as a falling object.
    for(let k=0;k<5;k++){ctx.globalAlpha=.24-k*.035;rect(q.x+7+(k%2?3:0),q.y-12-k*13,5,8,k%2?'#fff0a8':'#b9efff')}
@@ -657,7 +703,7 @@ function keyDown(e){
      else showSplash();
    }else if(S.mode==='playing')showPause();
    else if(S.mode==='menu'||S.mode==='over')showInstructions();
-   else if(S.mode==='paused'){S.mode='playing';$('overlay').classList.add('hidden');$('settingsPanel').classList.add('hidden');S.last=performance.now();music()}
+   else if(S.mode==='paused'){S.mode='playing';$('overlay').classList.add('hidden');$('overlay').classList.remove('paused-overlay');$('settingsPanel').classList.add('hidden');$('settingsRestart').classList.add('hidden');S.last=performance.now();music()}
    return;
  }
  if(S.mode==='menu'||S.mode==='over'){if(k==='Escape')return;start();return}
@@ -704,14 +750,19 @@ function registerTestPress(name){
  const target=['fire','drop','pause','drop','fire'];
  testSequence.push(name);if(testSequence.length>target.length)testSequence.shift();
  if(testSequence.length===target.length&&testSequence.every((v,i)=>v===target[i])){
-   $('testPanel').classList.toggle('hidden');testSequence.length=0;
-   addText(W/2,170,$('testPanel').classList.contains('hidden')?'TEST MODE OFF':'TEST MODE ON','#ffe18a',34);
+   const enabling=$('testToggle').classList.contains('hidden');
+   $('testToggle').classList.toggle('hidden',!enabling);
+   $('testPanel').classList.add('hidden');
+   testSequence.length=0;
+   addText(W/2,170,enabling?'TEST MODE ON':'TEST MODE OFF','#ffe18a',34);
  }
 }
+$('testToggle').onclick=()=>{$('testPanel').classList.toggle('hidden')};
 function testSpawnEagle(){
  if(S.mode==='menu'||S.mode==='over')start();
  const x=S.player.x+600;
- S.birds.push({x,y:Math.max(140,Math.min(H-180,S.player.y-40)),vx:-420,vy:0,type:3,phase:0,hp:3,maxHp:3,alive:true,fromBehind:false,eagle:true});
+ S.birds.push({x,y:Math.max(140,Math.min(H-180,S.player.y-40)),vx:-420,vy:0,type:3,phase:0,hp:3,maxHp:3,alive:true,fromBehind:false,eagle:true,screech:1});
+ sfx('eagle');
 }
 $('testWeaponDown').onclick=()=>{S.weapon=Math.max(0,S.weapon-1);S.ammo=S.ammoMax;addText(S.player.x,S.player.y-40,weapons[S.weapon].name,'#ffe18a',20)};
 $('testWeaponUp').onclick=()=>{S.weapon=Math.min(weapons.length-1,S.weapon+1);S.ammo=S.ammoMax;addText(S.player.x,S.player.y-40,weapons[S.weapon].name,'#ffe18a',20)};
@@ -746,12 +797,13 @@ $('primary').onclick=()=>{
    if(back==='playing'||back==='paused'){S.mode='playing';S.last=performance.now();music()}
    else if(back==='over'){S.mode='over'}
    else showSplash();
- }else if(S.mode==='paused'){S.mode='playing';$('overlay').classList.add('hidden');$('settingsPanel').classList.add('hidden');S.last=performance.now();music()}
+ }else if(S.mode==='paused'){S.mode='playing';$('overlay').classList.add('hidden');$('overlay').classList.remove('paused-overlay');$('settingsPanel').classList.add('hidden');$('settingsRestart').classList.add('hidden');S.last=performance.now();music()}
  else if(S.mode==='menu'||S.mode==='over')start()
-};$('menuRestart').onclick=()=>start();$('fullscreenButton').onclick=async()=>{try{if(!document.fullscreenElement)await $('app').requestFullscreen();else await document.exitFullscreen()}catch(e){}};
+};$('menuRestart').onclick=()=>start();$('settingsRestart').onclick=()=>start();$('fullscreenButton').onclick=async()=>{try{if(!document.fullscreenElement)await $('app').requestFullscreen();else await document.exitFullscreen()}catch(e){}};
 $('settingsButton').onclick=()=>{
  $('settingsPanel').classList.toggle('hidden');
  if(S.mode==='paused'){
+   $('settingsRestart').classList.toggle('hidden',$('settingsPanel').classList.contains('hidden'));
    $('menuTitle').textContent=$('settingsPanel').classList.contains('hidden')?'PAUSED':'SETTINGS';
    $('menuText').textContent=$('settingsPanel').classList.contains('hidden')?'THE GAME IS PAUSED':'ADJUST GAME SETTINGS';
  }
