@@ -23,7 +23,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pi
 .paused-overlay .dialog h2{font-size:22px;margin-bottom:3px}
 .paused-overlay .dialog p{margin:4px 0;font-size:11px}
 .paused-overlay .dialog button{padding:8px 13px;margin:3px;font-size:12px}.paused-overlay #fullscreenButton,.paused-overlay #menuRestart{display:none}
-.test-toggle{position:absolute;left:clamp(5px,1vw,14px);bottom:clamp(48px,7vw,62px);z-index:9;pointer-events:auto;background:#ffe18a;color:#14243a;border:2px solid #fff;font:bold 12px monospace;padding:7px 12px;border-radius:6px}
+.test-toggle{position:absolute;right:clamp(5px,1vw,14px);bottom:clamp(48px,7vw,62px);z-index:9;pointer-events:auto;background:#ffe18a;color:#14243a;border:2px solid #fff;font:bold 12px monospace;padding:7px 12px;border-radius:6px}
 .test-toggle.hidden{display:none}
 .dialog h2{color:#ffd66b;font-size:clamp(20px,3vw,34px);margin:0 0 12px}.dialog p{font-size:clamp(11px,1.1vw,14px);line-height:1.55;color:#d4e0ea}
 button,select{font:inherit}button{background:#ffd66b;color:#15243a;border:0;padding:11px 17px;margin:5px;font-weight:bold;cursor:pointer}button.secondary{background:#b6d2e5}button:hover{filter:brightness(1.12)}
@@ -31,14 +31,14 @@ button,select{font:inherit}button{background:#ffd66b;color:#15243a;border:0;padd
 .touch-controls{display:none;position:absolute;inset:0;z-index:4;pointer-events:none;touch-action:none;user-select:none}
 .touch-actions{position:absolute;left:clamp(5px,1vw,14px);bottom:2px;display:grid;gap:4px;pointer-events:auto}
 .touch-action{margin:0;padding:0;border:1.5px solid #d5e7f4;background:#15334dcc;color:#fff;font-weight:900;text-shadow:1px 2px #000;box-shadow:0 2px 0 #071321aa;touch-action:none;user-select:none;-webkit-user-select:none;height:clamp(30px,4.6vw,38px);width:clamp(38px,5.4vw,48px);border-radius:8px;font-size:clamp(7px,1vw,9px);letter-spacing:.2px}
-.touch-actions{grid-template-columns:repeat(3,clamp(38px,5.4vw,48px));align-items:end;column-gap:clamp(12px,2.4vw,24px)}
-.touch-action.shoot{background:#a52d32dd}.touch-action.drop{background:#24764edd}.touch-action.pause{background:#536b82dd}
+.touch-actions{grid-template-columns:repeat(5,clamp(38px,5.4vw,48px));align-items:end;column-gap:clamp(12px,2.4vw,24px)}
+.touch-action.shoot{background:#a52d32dd}.touch-action.drop{background:#24764edd}.touch-action.pause{background:#536b82dd}.touch-action.shield{background:#167f9ddd}
 .touch-action.active{filter:brightness(1.45);transform:translateY(2px);box-shadow:none}
 .test-panel{position:absolute;left:0;bottom:48px;display:flex;flex-direction:column;gap:5px;padding:8px;background:#071321ed;border:2px solid #ffe18a;border-radius:8px;min-width:145px;z-index:8;pointer-events:auto}
 .test-panel.hidden{display:none}.test-title{font:bold 11px monospace;color:#ffe18a;text-align:center}
 .test-panel button{margin:0;padding:7px 8px;font:bold 10px monospace;background:#244b69;color:#fff;border:1px solid #a9d8f0;border-radius:5px}
 @media (pointer:coarse),(max-width:760px){.touch-controls{display:block}.stage{overflow:hidden}canvas{touch-action:none}}
-@media (max-width:520px){main{padding:2px}header{display:none}.hud{grid-template-columns:repeat(3,minmax(0,1fr))}.stat{padding:4px 5px}.stat small{font-size:8px;letter-spacing:1px}.stat b{font-size:11px}.touch-actions{left:4px;bottom:2px;grid-template-columns:repeat(3,36px);column-gap:14px}.touch-action{width:36px;height:29px;font-size:7px}}
+@media (max-width:520px){main{padding:2px}header{display:none}.hud{grid-template-columns:repeat(3,minmax(0,1fr))}.stat{padding:4px 5px}.stat small{font-size:8px;letter-spacing:1px}.stat b{font-size:11px}.touch-actions{left:4px;bottom:2px;grid-template-columns:repeat(5,36px);column-gap:14px}.touch-action{width:36px;height:29px;font-size:7px}}
 .instructions{text-align:left;max-height:48vh;overflow:auto;margin:10px 0;padding:10px 14px;background:#172e47;border:1px solid #536e84}.instructions h3{color:#ffd66b;font-size:clamp(12px,1.15vw,16px);margin:12px 0 3px}.instructions h3:first-child{margin-top:0}.instructions p{margin:3px 0 8px;font-size:clamp(10px,1vw,13px);line-height:1.5}.instructions b{color:#fff0b4}
 .settings{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left;margin:12px 0}.settings label{font-size:11px;color:#d5e0e9;background:#172e47;padding:8px}.settings select{display:block;width:100%;margin-top:5px;padding:6px;color:#132338;background:#fff}
 .hidden{display:none!important}.toolbar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px}.toolbar button{font-size:11px;padding:8px 12px}.hint{font-size:10px;color:#91a9bd;margin-top:8px}
@@ -60,7 +60,7 @@ button,select{font:inherit}button{background:#ffd66b;color:#15243a;border:0;padd
 <div id="touchControls" class="touch-controls" aria-label="Touch game controls">
 <div class="touch-actions" id="touchActions">
     <button class="touch-action shoot" id="touchShoot">FIRE</button>
-    <button class="touch-action drop" id="touchDrop">DROP</button><button class="touch-action pause" id="touchPause">PAUSE</button>
+    <button class="touch-action shield" id="touchShield">SHIELD</button><button class="touch-action drop" id="touchDrop">DROP</button><button class="touch-action pause" id="touchPause">ESC</button>
     <button id="testToggle" class="test-toggle hidden">TEST</button>
     <div id="testPanel" class="test-panel hidden">
       <div class="test-title">TEST MODE</div>
@@ -72,16 +72,16 @@ button,select{font:inherit}button{background:#ffd66b;color:#15243a;border:0;padd
   </div>
 </div>
 <div class="overlay" id="overlay"><div class="dialog">
-<h2 id="menuTitle">SANTA'S CHRISTMAS DELIVERY</h2><p id="menuText">PRESS START GAME TO PLAY</p><p class="hint">ESC FOR INSTRUCTIONS · TOUCH: GUIDE THE SLEIGH WITH YOUR FINGER</p>
+<h2 id="menuTitle">SANTA'S CHRISTMAS DELIVERY</h2><p id="menuText">PRESS FIRE TO PLAY</p><p class="hint">ESC FOR INSTRUCTIONS · TOUCH: GUIDE THE SLEIGH WITH YOUR FINGER</p>
 <div id="instructionsPanel" class="hidden instructions">
 <h3>HOW TO PLAY</h3>
 <p><b>MISSION:</b> Drop presents down chimneys. +100 points for a hit. -10 for a miss. No pressure. Well… a little.</p>
 <h3>CONTROLS</h3>
-<p><b>Touch:</b> Drag to steer. <b>S:</b> Drop present. <b>A:</b> Fire. Hold <b>Left</b> while firing to shoot backwards. <b>ESC:</b> Pause / instructions. Use the FIRE, DROP and PAUSE buttons on touchscreens.</p>
+<p><b>Touch:</b> Drag to steer. <b>S:</b> Drop present. <b>A:</b> Fire. Hold <b>Left</b> while firing to shoot backwards. <b>ESC:</b> Pause / instructions. Use FIRE, SHIELD, DROP and ESC on touchscreens.</p>
 <h3>STAY ALIVE</h3>
-<p>You get 3 lives. Roofs, chimneys and birds damage your Hull. At 0% Hull, you lose a life and your weapon resets. No refunds!</p>
+<p>You get 3 lives. Roofs, chimneys and birds damage your Hull. At 0% Hull, you lose a life but keep your current weapon. No refunds!</p>
 <h3>POWER UP</h3>
-<p>Catch parachutes for stronger weapons, ammo, repairs, extra lives and temporary shields. Each weapon packs a bigger punch. Choose wisely, Santa.</p>
+<p>Catch parachutes for stronger weapons, ammo, repairs, extra lives and shield charges you can activate when needed. Each weapon packs a bigger punch. Choose wisely, Santa.</p>
 <h3>CHRISTMAS RUSH</h3>
 <p>Speed only goes UP. Deliveries never slow you down. Reach <b>10×</b> and face the <b>GRINCH BOSS</b>! Empty his Hull to beat the level. Every new level brings a tougher Grinch. Ho-ho-hold on tight!</p>
 </div>
@@ -100,7 +100,7 @@ button,select{font:inherit}button{background:#ffd66b;color:#15243a;border:0;padd
 const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
 const W=1920,H=1080,STEP=1/120;
 const C={baseSpeed:125,maxSpeed:1499,worldAccel:6.5,playerAccel:780,friction:2.15,maxPlayer:490,gravity:850,packageRefill:.55,packageMax:50,damagePerSecond:32,damageRecovery:0,invulnerable:.48,birdStart:3,birdMax:24};
-const S={mode:'menu',testInvulnerable:false,testSequence:[],level:1,boss:null,bossSpawned:false,levelTimer:0,shield:null,time:0,worldSpeed:C.baseSpeed,scroll:0,score:0,lives:3,health:100,weapon:0,packages:50,refill:0,ammo:999,ammoMax:999,ammoRefill:0,shots:[],parcels:[],buildings:[],birds:[],drops:[],particles:[],texts:[],snow:[],player:{x:330,y:310,vx:0,vy:0,invuln:0},stats:{hits:0,misses:0,birds:0,pickups:0,shots:0,damageEvents:0},held:{},touchTarget:null,aimX:1,aimY:0,autoFire:false,fireCooldown:0,spawnBird:0,spawnDrop:0,acc:0,last:0,record:0,highestWeapon:0,medal:[]};
+const S={mode:'menu',testInvulnerable:false,testSequence:[],shields:3,level:1,boss:null,bossSpawned:false,levelTimer:0,shield:null,time:0,worldSpeed:C.baseSpeed,scroll:0,score:0,lives:3,health:100,weapon:0,packages:50,refill:0,ammo:999,ammoMax:999,ammoRefill:0,shots:[],parcels:[],buildings:[],birds:[],drops:[],particles:[],texts:[],snow:[],player:{x:330,y:310,vx:0,vy:0,invuln:0},stats:{hits:0,misses:0,birds:0,pickups:0,shots:0,damageEvents:0},held:{},touchTarget:null,aimX:1,aimY:0,autoFire:false,fireCooldown:0,spawnBird:0,spawnDrop:0,acc:0,last:0,record:0,highestWeapon:0,medal:[]};
 const weapons=[
 {name:'SNOWBALL I',rate:.72,kind:'drop',speed:260,range:125},
 {name:'SNOWBALL II',rate:.46,kind:'arc',speed:520,range:550},
@@ -197,11 +197,11 @@ function missEffect(x,y){
  sfx('miss');
 }
 function spawnBuilding(x){let w=rand(300,480),roof=rand(790,920),count=Math.random()<.45?2:3,cs=[];for(let i=0;i<count;i++){let offset=55+i*((w-110)/Math.max(1,count-1))+rand(-12,12),height=rand(75,135),width=rand(35,47);cs.push({offset,height,width,value:Math.round(100+height*.7),difficulty:height/100})}S.buildings.push({x,w,roof,cs,style:Math.floor(rand(0,4)),lights:Math.floor(rand(2,7))})}
-function reset(){S.level=1;S.boss=null;S.bossSpawned=false;S.levelTimer=0;S.shield=null;S.time=0;S.scroll=0;S.worldSpeed=C.baseSpeed;S.score=0;S.lives=3;S.health=100;S.weapon=0;S.highestWeapon=0;S.packages=C.packageMax;S.ammo=999;S.ammoRefill=0;S.refill=0;S.shots=[];S.bossShots=[];S.parcels=[];S.buildings=[];S.birds=[];S.drops=[];S.particles=[];S.texts=[];S.stats={hits:0,misses:0,birds:0,pickups:0,shots:0,damageEvents:0};S.player={x:330,y:300,vx:0,vy:0,invuln:0};S.fireCooldown=0;S.spawnBird=4;S.spawnDrop=14;let x=160;while(x<W+1000){spawnBuilding(x);x+=S.buildings.at(-1).w+rand(25,75)}for(let i=0;i<100;i++)S.snow.push({x:rand(0,W),y:rand(0,H),v:rand(35,140),r:rand(2,5)})}
+function reset(){S.level=1;S.boss=null;S.bossSpawned=false;S.levelTimer=0;S.shield=null;S.shields=3;S.time=0;S.scroll=0;S.worldSpeed=C.baseSpeed;S.score=0;S.lives=3;S.health=100;S.weapon=0;S.highestWeapon=0;S.packages=C.packageMax;S.ammo=999;S.ammoRefill=0;S.refill=0;S.shots=[];S.bossShots=[];S.parcels=[];S.buildings=[];S.birds=[];S.drops=[];S.particles=[];S.texts=[];S.stats={hits:0,misses:0,birds:0,pickups:0,shots:0,damageEvents:0};S.player={x:330,y:300,vx:0,vy:0,invuln:0};S.fireCooldown=0;S.spawnBird=4;S.spawnDrop=14;let x=160;while(x<W+1000){spawnBuilding(x);x+=S.buildings.at(-1).w+rand(25,75)}for(let i=0;i<100;i++)S.snow.push({x:rand(0,W),y:rand(0,H),v:rand(35,140),r:rand(2,5)})}
 function showSplash(){
  S.instructionOpen=false;$('instructionsPanel').classList.add('hidden');S.mode='menu';stopMusic();
  $('menuTitle').textContent="SANTA'S CHRISTMAS DELIVERY";
- $('menuText').textContent='PRESS START GAME TO PLAY';
+ $('menuText').textContent='PRESS FIRE TO PLAY';
  $('primary').textContent='PLAY';
  $('menuRestart').classList.add('hidden');
  $('statsPanel').classList.add('hidden');
@@ -229,7 +229,7 @@ function showPause(){
  $('settingsRestart').classList.add('hidden');
  $('statsPanel').classList.add('hidden');
  $('menuTitle').textContent='PAUSED';
- $('menuText').textContent='THE GAME IS PAUSED';
+ $('menuText').textContent='';
  $('primary').textContent='CONTINUE';
  $('menuRestart').classList.add('hidden');
  $('settingsPanel').classList.add('hidden');
@@ -280,6 +280,12 @@ function fire(){
  if(w.kind==='flame')sfx('flame');else sfx('shoot');
 }
 function dropParcel(){if(S.mode!=='playing'||S.packages<=0)return;S.packages--;S.refill=0;let p=S.player;let groundVelocity=p.vx+S.worldSpeed;let vx=Math.max(0,groundVelocity)*.48-S.worldSpeed;S.parcels.push({x:p.x+102,y:p.y+45,vx,vy:20,life:5,done:false});sfx('drop')}
+function activateShield(){
+ if(S.mode!=='playing'||S.shields<=0||S.shield)return;
+ S.shields--;S.shield={type:'AURORA',time:8,color:'#8eeaff'};
+ addText(S.player.x+55,S.player.y-18,'SHIELD ACTIVATED','#8eeaff',24);
+ particleBurst(S.player.x+55,S.player.y+35,'#8eeaff',42,280,'ring');sfx('pickup');
+}
 function damage(amount,source){
  let p=S.player;if(S.testInvulnerable||p.invuln>0||S.mode!=='playing')return;
  if(S.shield&&S.shield.time>0){S.shield.time=Math.max(0,S.shield.time-.65);particleBurst(p.x+50,p.y+28,S.shield.color,14,170,'ring');addText(p.x+55,p.y-8,'SHIELD BLOCK! ',S.shield.color,18);return}
@@ -291,7 +297,7 @@ function damage(amount,source){
    // Reset part of the Christmas Rush and weapon progression after losing a life.
    S.time=Math.max(0,S.time-13);
    S.worldSpeed=Math.max(C.baseSpeed,S.worldSpeed-13*C.worldAccel);
-   S.weapon=0;S.ammo=Math.max(36,Math.min(S.ammo,48));S.health=100;
+   S.ammo=Math.max(36,Math.min(S.ammo,48));S.health=100;
    p.vx=0;p.vy=0;p.invuln=2.8;
    S.held={};S.touchTarget=null;S.fireCooldown=0;
    S.lifeLostTimer=1.75;S.mode='lifeLost';
@@ -320,7 +326,7 @@ function spawnDrop(){
  const shieldType=['ICE','AURORA','POLAR'][Math.floor(rand(0,3))];
  S.drops.push({x:rand(700,W-100),y:-60,vy:rand(90,130),kind,weapon:kind==='weapon'?Math.min(weapons.length-1,weapon):0,shieldType,phase:rand(0,6),alive:true});
 }
-function collect(d){d.alive=false;S.stats.pickups++;if(d.kind==='ammo'){S.ammo=Math.min(S.ammoMax,S.ammo+100);addText(d.x,d.y,'AMMO +100','#ffe26b',24);sfx('pickup')}else if(d.kind==='weapon'){S.weapon=Math.max(S.weapon,d.weapon);S.highestWeapon=Math.max(S.highestWeapon,S.weapon);S.ammo=S.ammoMax;addText(d.x,d.y,'NEW WEAPON!  AMMO FULL','#b7edff',28);sfx('pickup')}else if(d.kind==='life'){if(S.lives<3){S.lives++;addText(d.x,d.y,'EXTRA LIFE','#ff9aa4',28);sfx('life')}else{S.health=100;addText(d.x,d.y,'HULL RESTORED!','#8cf0ad',28);sfx('pickup')}}else if(d.kind==='shield'){const colors={ICE:'#8eeaff',AURORA:'#7dffb1',POLAR:'#e4c4ff'};S.shield={type:d.shieldType,time:13,color:colors[d.shieldType]};addText(d.x,d.y,d.shieldType+' SHIELD! '+ '13s',colors[d.shieldType],27);sfx('pickup')}else{S.health=100;addText(d.x,d.y,'REPAIRED!','#8cf0ad',28);sfx('pickup')}}
+function collect(d){d.alive=false;S.stats.pickups++;if(d.kind==='ammo'){S.ammo=Math.min(S.ammoMax,S.ammo+100);addText(d.x,d.y,'AMMO +100','#ffe26b',24);sfx('pickup')}else if(d.kind==='weapon'){S.weapon=Math.max(S.weapon,d.weapon);S.highestWeapon=Math.max(S.highestWeapon,S.weapon);S.ammo=S.ammoMax;addText(d.x,d.y,'NEW WEAPON!  AMMO FULL','#b7edff',28);sfx('pickup')}else if(d.kind==='life'){if(S.lives<3){S.lives++;addText(d.x,d.y,'EXTRA LIFE','#ff9aa4',28);sfx('life')}else{S.health=100;addText(d.x,d.y,'HULL RESTORED!','#8cf0ad',28);sfx('pickup')}}else if(d.kind==='shield'){S.shields=Math.min(9,S.shields+1);addText(d.x,d.y,'SHIELD +1  ('+S.shields+')','#8eeaff',27);particleBurst(d.x,d.y,'#8eeaff',24,220,'ring');sfx('pickup')}else{S.health=100;addText(d.x,d.y,'REPAIRED!','#8cf0ad',28);sfx('pickup')}}
 function spawnBoss(){
  const hp=90+(S.level-1)*42;
  const special=(S.level%3===0)?Math.floor(S.level/3)%3:0;
@@ -333,7 +339,7 @@ function bossDefeated(){
  const b=S.boss;S.score+=1500+S.level*500;addText(b.x,b.y,'GRINCH DEFEATED!','#ffe66b',42);
  particleBurst(b.x,b.y,'#8cff75',110,650,'star');particleBurst(b.x,b.y,'#fff0a0',80,520,'square');
  S.boss=null;S.bossSpawned=false;S.level++;S.levelTimer=3.4;S.mode='levelup';S.time=(C.baseSpeed*2-C.baseSpeed)/C.worldAccel;S.worldSpeed=C.baseSpeed*2;
- S.weapon=Math.min(weapons.length-1,Math.max(S.weapon,Math.min(weapons.length-1,S.level-1)));S.ammo=S.ammoMax;S.health=100;S.shield={type:'AURORA',time:8,color:'#7dffb1'};
+ S.weapon=Math.min(weapons.length-1,Math.max(S.weapon,Math.min(weapons.length-1,S.level-1)));S.ammo=S.ammoMax;S.health=100;S.shields=Math.min(9,S.shields+1);
 }
 function updateBoss(dt){
  const b=S.boss;if(!b)return;
@@ -462,13 +468,13 @@ function drawArcadeHud(){
  ctx.font='bold 22px monospace';ctx.fillStyle='#f7f0dc';
  ctx.fillText('LIVES  '+('♥ '.repeat(S.lives)),465,y+3);
  ctx.fillStyle='#c8e8f4';ctx.fillText(weapons[S.weapon].name,690,y+3);
- ctx.fillStyle='#f7e7b6';ctx.fillText('AMMO '+S.ammo,1010,y+3);
- ctx.fillStyle='#c8dce8';ctx.fillText('PRESENTS '+S.packages,1210,y+3);
- ctx.fillText('RUSH '+(S.worldSpeed/C.baseSpeed).toFixed(1)+'×',1450,y+3);
- ctx.fillStyle='#fff';ctx.font='bold 17px monospace';ctx.fillText('HULL '+Math.round(S.health)+'%',1660,y+5);
- ctx.shadowBlur=0;ctx.fillStyle='#273b4d';ctx.fillRect(1660,55,230,10);
- ctx.fillStyle=S.health<30?'#ee514b':S.health<60?'#eec45d':'#63d98b';ctx.fillRect(1660,55,230*S.health/100,10);
- if(S.shield){ctx.textAlign='left';ctx.font='bold 20px monospace';ctx.fillStyle=S.shield.color;ctx.fillText(S.shield.type+' SHIELD '+Math.ceil(S.shield.time)+'s',28,88)}
+ ctx.fillStyle='#f7e7b6';ctx.fillText('AMMO '+S.ammo,1010,y+3);ctx.fillStyle='#8eeaff';ctx.fillText('SHIELDS '+S.shields,1165,y+3);
+ ctx.fillStyle='#c8dce8';ctx.fillText('PRESENTS '+S.packages,1370,y+3);
+ ctx.fillText('RUSH '+(S.worldSpeed/C.baseSpeed).toFixed(1)+'×',1580,y+3);
+ ctx.fillStyle='#fff';ctx.font='bold 17px monospace';ctx.fillText('HULL '+Math.round(S.health)+'%',1740,y+5);
+ ctx.shadowBlur=0;ctx.fillStyle='#273b4d';ctx.fillRect(1740,55,160,10);
+ ctx.fillStyle=S.health<30?'#ee514b':S.health<60?'#eec45d':'#63d98b';ctx.fillRect(1740,55,160*S.health/100,10);
+ if(S.shield){ctx.textAlign='left';ctx.font='bold 20px monospace';ctx.fillStyle=S.shield.time<2?'#fff08a':S.shield.color;ctx.fillText('SHIELD ACTIVE '+S.shield.time.toFixed(1)+'s',28,88);ctx.fillStyle='#263c50';ctx.fillRect(28,116,190,9);ctx.fillStyle=S.shield.time<2?'#fff08a':S.shield.color;ctx.fillRect(28,116,190*Math.max(0,S.shield.time/8),9)}
  if(S.boss){ctx.textAlign='center';ctx.font='bold 26px monospace';ctx.fillStyle='#9cff76';ctx.fillText('THE GRINCH · LEVEL '+S.level+' · '+S.boss.variant,W/2,95);ctx.fillStyle='#253b2d';ctx.fillRect(W/2-300,132,600,22);ctx.fillStyle='#8cff75';ctx.fillRect(W/2-300,132,600*Math.max(0,S.boss.hp/S.boss.maxHp),22);ctx.strokeStyle='#e7ffd9';ctx.lineWidth=3;ctx.strokeRect(W/2-300,132,600,22)}
  ctx.restore();
 }
@@ -480,8 +486,8 @@ function drawSplash(){
  ctx.textAlign='center';ctx.textBaseline='middle';
  ctx.font='bold 112px monospace';ctx.lineWidth=18;ctx.strokeStyle='#78283a';ctx.strokeText("SANTA'S CHRISTMAS DELIVERY",W/2,H/2-145);
  ctx.fillStyle='#ffe18a';ctx.fillText("SANTA'S CHRISTMAS DELIVERY",W/2,H/2-145);
- ctx.font='bold 30px monospace';ctx.fillStyle='#ffe18a';ctx.shadowColor='#000';ctx.shadowBlur=9;ctx.fillText('VERSION 1.25',W/2,H/2-65);
- ctx.font='bold 48px monospace';ctx.fillStyle='#fff';ctx.shadowColor='#172b46';ctx.shadowBlur=12;ctx.fillText('PRESS START GAME TO PLAY',W/2,H/2+30);
+ ctx.font='bold 30px monospace';ctx.fillStyle='#ffe18a';ctx.shadowColor='#000';ctx.shadowBlur=9;ctx.fillText('VERSION 1.26',W/2,H/2-65);
+ ctx.font='bold 48px monospace';ctx.fillStyle='#fff';ctx.shadowColor='#172b46';ctx.shadowBlur=12;ctx.fillText('PRESS FIRE TO PLAY',W/2,H/2+30);
  ctx.font='bold 34px monospace';ctx.fillStyle='#bdefff';ctx.shadowBlur=0;ctx.fillText('ESC FOR INSTRUCTIONS',W/2,H/2+105);
  ctx.font='bold 22px monospace';ctx.fillStyle='#d5e6f0';ctx.fillText('HIGH SCORE  '+S.record.toLocaleString('en-US'),W/2,H/2+160);
  ctx.restore();
@@ -497,7 +503,7 @@ function drawLifeLost(){
  ctx.restore();
 }
 
-function drawGameOver(){ctx.save();ctx.fillStyle='rgba(5,12,24,.46)';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 116px monospace';ctx.lineWidth=16;ctx.strokeStyle='#78283a';ctx.strokeText('GAME OVER',W/2,H/2-55);ctx.fillStyle='#ffe18a';ctx.fillText('GAME OVER',W/2,H/2-55);ctx.font='bold 48px monospace';ctx.fillStyle='#fff';ctx.fillText('FINAL SCORE  '+S.score.toLocaleString('en-US'),W/2,H/2+50);ctx.font='bold 30px monospace';ctx.fillStyle='#bdefff';ctx.fillText('PRESS START GAME TO PLAY AGAIN',W/2,H/2+120);ctx.restore()}
+function drawGameOver(){ctx.save();ctx.fillStyle='rgba(5,12,24,.46)';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 116px monospace';ctx.lineWidth=16;ctx.strokeStyle='#78283a';ctx.strokeText('GAME OVER',W/2,H/2-55);ctx.fillStyle='#ffe18a';ctx.fillText('GAME OVER',W/2,H/2-55);ctx.font='bold 48px monospace';ctx.fillStyle='#fff';ctx.fillText('FINAL SCORE  '+S.score.toLocaleString('en-US'),W/2,H/2+50);ctx.font='bold 30px monospace';ctx.fillStyle='#bdefff';ctx.fillText('PRESS FIRE TO PLAY AGAIN',W/2,H/2+120);ctx.restore()}
 
 function drawSky(){
  let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#07152f');g.addColorStop(.38,'#102b50');g.addColorStop(.72,'#28516d');g.addColorStop(1,'#597b88');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
@@ -657,7 +663,7 @@ function drawBoss(){
  ctx.restore();
 }
 function drawLevelUp(){ctx.save();ctx.fillStyle='#061321b8';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 120px monospace';ctx.lineWidth=14;ctx.strokeStyle='#78283a';ctx.strokeText('LEVEL '+S.level,W/2,H/2-35);ctx.fillStyle='#ffe18a';ctx.fillText('LEVEL '+S.level,W/2,H/2-35);ctx.font='bold 42px monospace';ctx.fillStyle='#fff';ctx.fillText('GET READY · '+Math.ceil(S.levelTimer),W/2,H/2+85);ctx.restore()}
-function draw(){drawSky();for(let b of S.buildings)drawBuilding(b);drawSanta();drawBoss();for(let shot of (S.bossShots||[])){ctx.fillStyle=shot.kind==='grinchIce'||shot.kind==='grinchHoming'?'#9df4ff':shot.kind==='grinchBomb'?'#ffb34e':shot.kind==='grinchStorm'?'#ff75c8':'#8cff75';ctx.beginPath();ctx.arc(shot.x,shot.y,shot.kind==='grinchBomb'?19:shot.kind==='grinchStorm'?15:13,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#f4ffd8';ctx.lineWidth=4;ctx.stroke()}if(S.shield){ctx.save();ctx.strokeStyle=S.shield.color;ctx.globalAlpha=.5+.25*Math.sin(S.time*9);ctx.lineWidth=10;ctx.beginPath();ctx.ellipse(S.player.x+55,S.player.y+35,95,75,0,0,Math.PI*2);ctx.stroke();ctx.restore()}for(let b of S.birds)drawBird(b);for(let d of S.drops)drawDrop(d);for(let q of S.parcels){
+function draw(){drawSky();for(let b of S.buildings)drawBuilding(b);drawSanta();drawBoss();for(let shot of (S.bossShots||[])){ctx.fillStyle=shot.kind==='grinchIce'||shot.kind==='grinchHoming'?'#9df4ff':shot.kind==='grinchBomb'?'#ffb34e':shot.kind==='grinchStorm'?'#ff75c8':'#8cff75';ctx.beginPath();ctx.arc(shot.x,shot.y,shot.kind==='grinchBomb'?19:shot.kind==='grinchStorm'?15:13,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#f4ffd8';ctx.lineWidth=4;ctx.stroke()}if(S.shield){ctx.save();const pulse=.5+.35*Math.sin(S.time*12);ctx.strokeStyle=S.shield.time<2?'#fff08a':S.shield.color;ctx.globalAlpha=pulse;ctx.lineWidth=12;ctx.shadowColor=S.shield.color;ctx.shadowBlur=28;ctx.beginPath();ctx.ellipse(S.player.x+55,S.player.y+35,108,84,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=.28;ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(S.player.x+55,S.player.y+35,88,68,0,0,Math.PI*2);ctx.stroke();ctx.restore()}for(let b of S.birds)drawBird(b);for(let d of S.drops)drawDrop(d);for(let q of S.parcels){
    ctx.save();
    // Vertical sparkle trail stays above the parcel so it reads as a falling object.
    for(let k=0;k<5;k++){ctx.globalAlpha=.24-k*.035;rect(q.x+7+(k%2?3:0),q.y-12-k*13,5,8,k%2?'#fff0a8':'#b9efff')}
@@ -709,6 +715,7 @@ function keyDown(e){
  if(S.mode==='menu'||S.mode==='over'){if(k==='Escape')return;start();return}
  if(S.mode!=='playing')return;
  if(low==='s'&&!S.held.s)dropParcel();
+ if(low==='e')activateShield();
  if(low==='a')S.held.a=true;
  S.held[k]=true;
 }
@@ -747,7 +754,7 @@ function clearTouch(e){
 
 const testSequence=[];
 function registerTestPress(name){
- const target=['fire','drop','pause','drop','fire'];
+ const target=['fire','drop','fire','drop'];
  testSequence.push(name);if(testSequence.length>target.length)testSequence.shift();
  if(testSequence.length===target.length&&testSequence.every((v,i)=>v===target[i])){
    const enabling=$('testToggle').classList.contains('hidden');
@@ -784,7 +791,8 @@ $('touchDrop').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropa
  if(S.mode==='menu'||S.mode==='over'){start();return}
  if(S.mode==='playing')dropParcel()});
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>$('touchDrop').addEventListener(t,()=> $('touchDrop').classList.remove('active')));
-$('touchPause').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();registerTestPress('pause');pause();});
+$('touchShield').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();activateShield();});
+$('touchPause').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();pause();});
 document.addEventListener('contextmenu',e=>{if(e.target.closest('#app'))e.preventDefault()});
 document.addEventListener('selectstart',e=>{if(e.target.closest('#app'))e.preventDefault()});
 document.addEventListener('dragstart',e=>{if(e.target.closest('#app'))e.preventDefault()});
